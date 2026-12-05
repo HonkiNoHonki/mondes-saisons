@@ -1096,6 +1096,12 @@ function appliquerResolution(res){
     if (typeof p.pv_actuels === "number"){ f.pv_actuels = Math.max(0, Math.min(f.pv_max, p.pv_actuels)); appliques.push("pv " + (f.surnom || nomEspece(f.espece)) + " → " + f.pv_actuels); }
     else nonAppliques.push("pv de \"" + p.fiche + "\" : pv_actuels absent ou non numérique");
   });
+  (eff.caracteres || []).forEach(c => {
+    const f = trouverFiche(c.fiche);
+    if (!f){ nonAppliques.push("caractère de \"" + c.fiche + "\" : aucune fiche de ce nom dans l'équipe — effet ignoré, rien n'a été inventé"); return; }
+    if (typeof c.caractere === "string" && c.caractere){ f.caractere = c.caractere; appliques.push("caractère " + (f.surnom || nomEspece(f.espece)) + " → " + c.caractere); }
+    else nonAppliques.push("caractère de \"" + c.fiche + "\" : valeur absente ou non textuelle");
+  });
   (eff.niveaux || []).forEach(n => {
     const f = trouverFiche(n.fiche);
     if (!f){ nonAppliques.push("niveau" + (n.nouvelle_attaque ? " et nouvelle_attaque \"" + n.nouvelle_attaque + "\"" : "") + " de \"" + n.fiche + "\" : aucune fiche de ce nom dans l'équipe — effet ignoré, rien n'a été inventé"); return; }

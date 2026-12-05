@@ -94,6 +94,7 @@ Structure :
   },
   "effets": {                      // optionnel, appliqués à l'état
     "pv": [{"fiche": "Volt", "pv_actuels": 45}],
+    "caracteres": [{"fiche": "Volt", "caractere": "Farceur"}],
     "niveaux": [{"fiche": "Volt", "niveau": 13, "nouvelle_attaque": "iron-tail", "evolution": null}],
     "captures": [{"espece": 19, "surnom": "Miette", "niveau": 10, "pv_max": 40, "pv_actuels": 22, "caractere": "Méfiant"}],
     "dex_vus": [19, 25],
