@@ -1,0 +1,3050 @@
+{
+  "absorb": {
+    "categorie": "speciale",
+    "nom_fr": "Vole-Vie",
+    "precision": 100,
+    "priorite": 0,
+    "puissance": 20,
+    "type": "Plante"
+  },
+  "acid": {
+    "categorie": "speciale",
+    "nom_fr": "Acide",
+    "precision": 100,
+    "priorite": 0,
+    "puissance": 40,
+    "type": "Poison"
+  },
+  "acid-armor": {
+    "categorie": "statut",
+    "nom_fr": "Acidarmure",
+    "precision": null,
+    "priorite": 0,
+    "puissance": null,
+    "type": "Poison"
+  },
+  "acid-spray": {
+    "categorie": "speciale",
+    "nom_fr": "Bombe Acide",
+    "precision": 100,
+    "priorite": 0,
+    "puissance": 40,
+    "type": "Poison"
+  },
+  "acupressure": {
+    "categorie": "statut",
+    "nom_fr": "Acupression",
+    "precision": null,
+    "priorite": 0,
+    "puissance": null,
+    "type": "Normal"
+  },
+  "aerial-ace": {
+    "categorie": "physique",
+    "nom_fr": "Aéropique",
+    "precision": null,
+    "priorite": 0,
+    "puissance": 60,
+    "type": "Vol"
+  },
+  "after-you": {
+    "categorie": "statut",
+    "nom_fr": "Après Vous",
+    "precision": null,
+    "priorite": 0,
+    "puissance": null,
+    "type": "Normal"
+  },
+  "agility": {
+    "categorie": "statut",
+    "nom_fr": "Hâte",
+    "precision": null,
+    "priorite": 0,
+    "puissance": null,
+    "type": "Psy"
+  },
+  "air-cutter": {
+    "categorie": "speciale",
+    "nom_fr": "Tranch’Air",
+    "precision": 95,
+    "priorite": 0,
+    "puissance": 60,
+    "type": "Vol"
+  },
+  "air-slash": {
+    "categorie": "speciale",
+    "nom_fr": "Lame d’Air",
+    "precision": 95,
+    "priorite": 0,
+    "puissance": 75,
+    "type": "Vol"
+  },
+  "amnesia": {
+    "categorie": "statut",
+    "nom_fr": "Amnésie",
+    "precision": null,
+    "priorite": 0,
+    "puissance": null,
+    "type": "Psy"
+  },
+  "ancient-power": {
+    "categorie": "speciale",
+    "nom_fr": "Pouvoir Antique",
+    "precision": 100,
+    "priorite": 0,
+    "puissance": 60,
+    "type": "Roche"
+  },
+  "aqua-jet": {
+    "categorie": "physique",
+    "nom_fr": "Aqua-Jet",
+    "precision": 100,
+    "priorite": 1,
+    "puissance": 40,
+    "type": "Eau"
+  },
+  "aqua-ring": {
+    "categorie": "statut",
+    "nom_fr": "Anneau Hydro",
+    "precision": null,
+    "priorite": 0,
+    "puissance": null,
+    "type": "Eau"
+  },
+  "aqua-tail": {
+    "categorie": "physique",
+    "nom_fr": "Hydro-Queue",
+    "precision": 90,
+    "priorite": 0,
+    "puissance": 90,
+    "type": "Eau"
+  },
+  "assurance": {
+    "categorie": "physique",
+    "nom_fr": "Assurance",
+    "precision": 100,
+    "priorite": 0,
+    "puissance": 60,
+    "type": "Ténèbres"
+  },
+  "astonish": {
+    "categorie": "physique",
+    "nom_fr": "Étonnement",
+    "precision": 100,
+    "priorite": 0,
+    "puissance": 30,
+    "type": "Spectre"
+  },
+  "aura-sphere": {
+    "categorie": "speciale",
+    "nom_fr": "Aurasphère",
+    "precision": null,
+    "priorite": 0,
+    "puissance": 80,
+    "type": "Combat"
+  },
+  "aurora-beam": {
+    "categorie": "speciale",
+    "nom_fr": "Onde Boréale",
+    "precision": 100,
+    "priorite": 0,
+    "puissance": 65,
+    "type": "Glace"
+  },
+  "axe-kick": {
+    "categorie": "physique",
+    "nom_fr": "Talon-Marteau",
+    "precision": 90,
+    "priorite": 0,
+    "puissance": 120,
+    "type": "Combat"
+  },
+  "baby-doll-eyes": {
+    "categorie": "statut",
+    "nom_fr": "Regard Touchant",
+    "precision": 100,
+    "priorite": 1,
+    "puissance": null,
+    "type": "Fée"
+  },
+  "baton-pass": {
+    "categorie": "statut",
+    "nom_fr": "Relais",
+    "precision": null,
+    "priorite": 0,
+    "puissance": null,
+    "type": "Normal"
+  },
+  "belch": {
+    "categorie": "speciale",
+    "nom_fr": "Éructation",
+    "precision": 90,
+    "priorite": 0,
+    "puissance": 120,
+    "type": "Poison"
+  },
+  "belly-drum": {
+    "categorie": "statut",
+    "nom_fr": "Cognobidon",
+    "precision": null,
+    "priorite": 0,
+    "puissance": null,
+    "type": "Normal"
+  },
+  "bind": {
+    "categorie": "physique",
+    "nom_fr": "Étreinte",
+    "precision": 85,
+    "priorite": 0,
+    "puissance": 15,
+    "type": "Normal"
+  },
+  "bite": {
+    "categorie": "physique",
+    "nom_fr": "Morsure",
+    "precision": 100,
+    "priorite": 0,
+    "puissance": 60,
+    "type": "Ténèbres"
+  },
+  "blaze-kick": {
+    "categorie": "physique",
+    "nom_fr": "Pied Brûleur",
+    "precision": 90,
+    "priorite": 0,
+    "puissance": 85,
+    "type": "Feu"
+  },
+  "blizzard": {
+    "categorie": "speciale",
+    "nom_fr": "Blizzard",
+    "precision": 70,
+    "priorite": 0,
+    "puissance": 110,
+    "type": "Glace"
+  },
+  "block": {
+    "categorie": "statut",
+    "nom_fr": "Barrage",
+    "precision": null,
+    "priorite": 0,
+    "puissance": null,
+    "type": "Normal"
+  },
+  "body-slam": {
+    "categorie": "physique",
+    "nom_fr": "Plaquage",
+    "precision": 100,
+    "priorite": 0,
+    "puissance": 85,
+    "type": "Normal"
+  },
+  "bone-rush": {
+    "categorie": "physique",
+    "nom_fr": "Charge Os",
+    "precision": 90,
+    "priorite": 0,
+    "puissance": 25,
+    "type": "Sol"
+  },
+  "bonemerang": {
+    "categorie": "physique",
+    "nom_fr": "Osmerang",
+    "precision": 90,
+    "priorite": 0,
+    "puissance": 50,
+    "type": "Sol"
+  },
+  "brave-bird": {
+    "categorie": "physique",
+    "nom_fr": "Rapace",
+    "precision": 100,
+    "priorite": 0,
+    "puissance": 120,
+    "type": "Vol"
+  },
+  "brick-break": {
+    "categorie": "physique",
+    "nom_fr": "Casse-Brique",
+    "precision": 100,
+    "priorite": 0,
+    "puissance": 75,
+    "type": "Combat"
+  },
+  "brine": {
+    "categorie": "speciale",
+    "nom_fr": "Saumure",
+    "precision": 100,
+    "priorite": 0,
+    "puissance": 65,
+    "type": "Eau"
+  },
+  "bubble-beam": {
+    "categorie": "speciale",
+    "nom_fr": "Bulles d’O",
+    "precision": 100,
+    "priorite": 0,
+    "puissance": 65,
+    "type": "Eau"
+  },
+  "bug-bite": {
+    "categorie": "physique",
+    "nom_fr": "Piqûre",
+    "precision": 100,
+    "priorite": 0,
+    "puissance": 60,
+    "type": "Insecte"
+  },
+  "bug-buzz": {
+    "categorie": "speciale",
+    "nom_fr": "Bourdon",
+    "precision": 100,
+    "priorite": 0,
+    "puissance": 90,
+    "type": "Insecte"
+  },
+  "bulk-up": {
+    "categorie": "statut",
+    "nom_fr": "Gonflette",
+    "precision": null,
+    "priorite": 0,
+    "puissance": null,
+    "type": "Combat"
+  },
+  "bulldoze": {
+    "categorie": "physique",
+    "nom_fr": "Piétisol",
+    "precision": 100,
+    "priorite": 0,
+    "puissance": 60,
+    "type": "Sol"
+  },
+  "bullet-punch": {
+    "categorie": "physique",
+    "nom_fr": "Pisto-Poing",
+    "precision": 100,
+    "priorite": 1,
+    "puissance": 40,
+    "type": "Acier"
+  },
+  "bullet-seed": {
+    "categorie": "physique",
+    "nom_fr": "Balle Graine",
+    "precision": 100,
+    "priorite": 0,
+    "puissance": 25,
+    "type": "Plante"
+  },
+  "calm-mind": {
+    "categorie": "statut",
+    "nom_fr": "Plénitude",
+    "precision": null,
+    "priorite": 0,
+    "puissance": null,
+    "type": "Psy"
+  },
+  "charge": {
+    "categorie": "statut",
+    "nom_fr": "Chargeur",
+    "precision": null,
+    "priorite": 0,
+    "puissance": null,
+    "type": "Électrik"
+  },
+  "charge-beam": {
+    "categorie": "speciale",
+    "nom_fr": "Rayon Chargé",
+    "precision": 90,
+    "priorite": 0,
+    "puissance": 50,
+    "type": "Électrik"
+  },
+  "charm": {
+    "categorie": "statut",
+    "nom_fr": "Charme",
+    "precision": 100,
+    "priorite": 0,
+    "puissance": null,
+    "type": "Fée"
+  },
+  "clear-smog": {
+    "categorie": "speciale",
+    "nom_fr": "Bain de Smog",
+    "precision": null,
+    "priorite": 0,
+    "puissance": 50,
+    "type": "Poison"
+  },
+  "close-combat": {
+    "categorie": "physique",
+    "nom_fr": "Close Combat",
+    "precision": 100,
+    "priorite": 0,
+    "puissance": 120,
+    "type": "Combat"
+  },
+  "coil": {
+    "categorie": "statut",
+    "nom_fr": "Enroulement",
+    "precision": null,
+    "priorite": 0,
+    "puissance": null,
+    "type": "Poison"
+  },
+  "confuse-ray": {
+    "categorie": "statut",
+    "nom_fr": "Onde Folie",
+    "precision": 100,
+    "priorite": 0,
+    "puissance": null,
+    "type": "Spectre"
+  },
+  "confusion": {
+    "categorie": "speciale",
+    "nom_fr": "Choc Mental",
+    "precision": 100,
+    "priorite": 0,
+    "puissance": 50,
+    "type": "Psy"
+  },
+  "conversion": {
+    "categorie": "statut",
+    "nom_fr": "Conversion",
+    "precision": null,
+    "priorite": 0,
+    "puissance": null,
+    "type": "Normal"
+  },
+  "conversion-2": {
+    "categorie": "statut",
+    "nom_fr": "Conversion 2",
+    "precision": null,
+    "priorite": 0,
+    "puissance": null,
+    "type": "Normal"
+  },
+  "copycat": {
+    "categorie": "statut",
+    "nom_fr": "Photocopie",
+    "precision": null,
+    "priorite": 0,
+    "puissance": null,
+    "type": "Normal"
+  },
+  "cosmic-power": {
+    "categorie": "statut",
+    "nom_fr": "Force Cosmique",
+    "precision": null,
+    "priorite": 0,
+    "puissance": null,
+    "type": "Psy"
+  },
+  "counter": {
+    "categorie": "physique",
+    "nom_fr": "Riposte",
+    "precision": 100,
+    "priorite": -5,
+    "puissance": null,
+    "type": "Combat"
+  },
+  "covet": {
+    "categorie": "physique",
+    "nom_fr": "Implore",
+    "precision": 100,
+    "priorite": 0,
+    "puissance": 60,
+    "type": "Normal"
+  },
+  "crabhammer": {
+    "categorie": "physique",
+    "nom_fr": "Pince-Masse",
+    "precision": 90,
+    "priorite": 0,
+    "puissance": 100,
+    "type": "Eau"
+  },
+  "cross-chop": {
+    "categorie": "physique",
+    "nom_fr": "Coup Croix",
+    "precision": 80,
+    "priorite": 0,
+    "puissance": 100,
+    "type": "Combat"
+  },
+  "cross-poison": {
+    "categorie": "physique",
+    "nom_fr": "Poison Croix",
+    "precision": 100,
+    "priorite": 0,
+    "puissance": 70,
+    "type": "Poison"
+  },
+  "crunch": {
+    "categorie": "physique",
+    "nom_fr": "Mâchouille",
+    "precision": 100,
+    "priorite": 0,
+    "puissance": 80,
+    "type": "Ténèbres"
+  },
+  "crush-claw": {
+    "categorie": "physique",
+    "nom_fr": "Éclate Griffe",
+    "precision": 95,
+    "priorite": 0,
+    "puissance": 75,
+    "type": "Normal"
+  },
+  "curse": {
+    "categorie": "statut",
+    "nom_fr": "Malédiction",
+    "precision": null,
+    "priorite": 0,
+    "puissance": null,
+    "type": "Spectre"
+  },
+  "cut": {
+    "categorie": "physique",
+    "nom_fr": "Coupe",
+    "precision": 95,
+    "priorite": 0,
+    "puissance": 50,
+    "type": "Normal"
+  },
+  "dark-pulse": {
+    "categorie": "speciale",
+    "nom_fr": "Vibrobscur",
+    "precision": 100,
+    "priorite": 0,
+    "puissance": 80,
+    "type": "Ténèbres"
+  },
+  "dazzling-gleam": {
+    "categorie": "speciale",
+    "nom_fr": "Éclat Magique",
+    "precision": 100,
+    "priorite": 0,
+    "puissance": 80,
+    "type": "Fée"
+  },
+  "defense-curl": {
+    "categorie": "statut",
+    "nom_fr": "Boul’Armure",
+    "precision": null,
+    "priorite": 0,
+    "puissance": null,
+    "type": "Normal"
+  },
+  "destiny-bond": {
+    "categorie": "statut",
+    "nom_fr": "Lien du Destin",
+    "precision": null,
+    "priorite": 0,
+    "puissance": null,
+    "type": "Spectre"
+  },
+  "detect": {
+    "categorie": "statut",
+    "nom_fr": "Détection",
+    "precision": null,
+    "priorite": 4,
+    "puissance": null,
+    "type": "Combat"
+  },
+  "dig": {
+    "categorie": "physique",
+    "nom_fr": "Tunnel",
+    "precision": 100,
+    "priorite": 0,
+    "puissance": 80,
+    "type": "Sol"
+  },
+  "disable": {
+    "categorie": "statut",
+    "nom_fr": "Entrave",
+    "precision": 100,
+    "priorite": 0,
+    "puissance": null,
+    "type": "Normal"
+  },
+  "disarming-voice": {
+    "categorie": "speciale",
+    "nom_fr": "Voix Enjôleuse",
+    "precision": null,
+    "priorite": 0,
+    "puissance": 40,
+    "type": "Fée"
+  },
+  "discharge": {
+    "categorie": "speciale",
+    "nom_fr": "Coup d’Jus",
+    "precision": 100,
+    "priorite": 0,
+    "puissance": 80,
+    "type": "Électrik"
+  },
+  "dive": {
+    "categorie": "physique",
+    "nom_fr": "Plongée",
+    "precision": 100,
+    "priorite": 0,
+    "puissance": 80,
+    "type": "Eau"
+  },
+  "double-edge": {
+    "categorie": "physique",
+    "nom_fr": "Damoclès",
+    "precision": 100,
+    "priorite": 0,
+    "puissance": 120,
+    "type": "Normal"
+  },
+  "double-hit": {
+    "categorie": "physique",
+    "nom_fr": "Coup Double",
+    "precision": 90,
+    "priorite": 0,
+    "puissance": 35,
+    "type": "Normal"
+  },
+  "double-kick": {
+    "categorie": "physique",
+    "nom_fr": "Double Pied",
+    "precision": 100,
+    "priorite": 0,
+    "puissance": 30,
+    "type": "Combat"
+  },
+  "double-team": {
+    "categorie": "statut",
+    "nom_fr": "Reflet",
+    "precision": null,
+    "priorite": 0,
+    "puissance": null,
+    "type": "Normal"
+  },
+  "dragon-breath": {
+    "categorie": "speciale",
+    "nom_fr": "Draco-Souffle",
+    "precision": 100,
+    "priorite": 0,
+    "puissance": 60,
+    "type": "Dragon"
+  },
+  "dragon-claw": {
+    "categorie": "physique",
+    "nom_fr": "Draco-Griffe",
+    "precision": 100,
+    "priorite": 0,
+    "puissance": 80,
+    "type": "Dragon"
+  },
+  "dragon-dance": {
+    "categorie": "statut",
+    "nom_fr": "Danse Draco",
+    "precision": null,
+    "priorite": 0,
+    "puissance": null,
+    "type": "Dragon"
+  },
+  "dragon-pulse": {
+    "categorie": "speciale",
+    "nom_fr": "Draco-Choc",
+    "precision": 100,
+    "priorite": 0,
+    "puissance": 85,
+    "type": "Dragon"
+  },
+  "dragon-rush": {
+    "categorie": "physique",
+    "nom_fr": "Draco-Charge",
+    "precision": 75,
+    "priorite": 0,
+    "puissance": 100,
+    "type": "Dragon"
+  },
+  "dragon-tail": {
+    "categorie": "physique",
+    "nom_fr": "Draco-Queue",
+    "precision": 90,
+    "priorite": -6,
+    "puissance": 60,
+    "type": "Dragon"
+  },
+  "drain-punch": {
+    "categorie": "physique",
+    "nom_fr": "Vampi-Poing",
+    "precision": 100,
+    "priorite": 0,
+    "puissance": 75,
+    "type": "Combat"
+  },
+  "dream-eater": {
+    "categorie": "speciale",
+    "nom_fr": "Dévorêve",
+    "precision": 100,
+    "priorite": 0,
+    "puissance": 100,
+    "type": "Psy"
+  },
+  "drill-peck": {
+    "categorie": "physique",
+    "nom_fr": "Bec Vrille",
+    "precision": 100,
+    "priorite": 0,
+    "puissance": 80,
+    "type": "Vol"
+  },
+  "drill-run": {
+    "categorie": "physique",
+    "nom_fr": "Tunnelier",
+    "precision": 95,
+    "priorite": 0,
+    "puissance": 80,
+    "type": "Sol"
+  },
+  "dynamic-punch": {
+    "categorie": "physique",
+    "nom_fr": "Dynamo-Poing",
+    "precision": 50,
+    "priorite": 0,
+    "puissance": 100,
+    "type": "Combat"
+  },
+  "earth-power": {
+    "categorie": "speciale",
+    "nom_fr": "Telluriforce",
+    "precision": 100,
+    "priorite": 0,
+    "puissance": 90,
+    "type": "Sol"
+  },
+  "earthquake": {
+    "categorie": "physique",
+    "nom_fr": "Séisme",
+    "precision": 100,
+    "priorite": 0,
+    "puissance": 100,
+    "type": "Sol"
+  },
+  "echoed-voice": {
+    "categorie": "speciale",
+    "nom_fr": "Écho",
+    "precision": 100,
+    "priorite": 0,
+    "puissance": 40,
+    "type": "Normal"
+  },
+  "eerie-impulse": {
+    "categorie": "statut",
+    "nom_fr": "Ondes Étranges",
+    "precision": 100,
+    "priorite": 0,
+    "puissance": null,
+    "type": "Électrik"
+  },
+  "electric-terrain": {
+    "categorie": "statut",
+    "nom_fr": "Champ Électrifié",
+    "precision": null,
+    "priorite": 0,
+    "puissance": null,
+    "type": "Électrik"
+  },
+  "electro-ball": {
+    "categorie": "speciale",
+    "nom_fr": "Boule Élek",
+    "precision": 100,
+    "priorite": 0,
+    "puissance": null,
+    "type": "Électrik"
+  },
+  "ember": {
+    "categorie": "speciale",
+    "nom_fr": "Flammèche",
+    "precision": 100,
+    "priorite": 0,
+    "puissance": 40,
+    "type": "Feu"
+  },
+  "encore": {
+    "categorie": "statut",
+    "nom_fr": "Encore",
+    "precision": 100,
+    "priorite": 0,
+    "puissance": null,
+    "type": "Normal"
+  },
+  "endeavor": {
+    "categorie": "physique",
+    "nom_fr": "Effort",
+    "precision": 100,
+    "priorite": 0,
+    "puissance": null,
+    "type": "Normal"
+  },
+  "endure": {
+    "categorie": "statut",
+    "nom_fr": "Ténacité",
+    "precision": null,
+    "priorite": 4,
+    "puissance": null,
+    "type": "Normal"
+  },
+  "energy-ball": {
+    "categorie": "speciale",
+    "nom_fr": "Éco-Sphère",
+    "precision": 100,
+    "priorite": 0,
+    "puissance": 90,
+    "type": "Plante"
+  },
+  "explosion": {
+    "categorie": "physique",
+    "nom_fr": "Explosion",
+    "precision": 100,
+    "priorite": 0,
+    "puissance": 250,
+    "type": "Normal"
+  },
+  "extrasensory": {
+    "categorie": "speciale",
+    "nom_fr": "Extrasenseur",
+    "precision": 100,
+    "priorite": 0,
+    "puissance": 80,
+    "type": "Psy"
+  },
+  "extreme-speed": {
+    "categorie": "physique",
+    "nom_fr": "Vitesse Extrême",
+    "precision": 100,
+    "priorite": 2,
+    "puissance": 80,
+    "type": "Normal"
+  },
+  "fake-out": {
+    "categorie": "physique",
+    "nom_fr": "Bluff",
+    "precision": 100,
+    "priorite": 3,
+    "puissance": 40,
+    "type": "Normal"
+  },
+  "fake-tears": {
+    "categorie": "statut",
+    "nom_fr": "Croco Larme",
+    "precision": 100,
+    "priorite": 0,
+    "puissance": null,
+    "type": "Ténèbres"
+  },
+  "false-swipe": {
+    "categorie": "physique",
+    "nom_fr": "Faux-Chage",
+    "precision": 100,
+    "priorite": 0,
+    "puissance": 40,
+    "type": "Normal"
+  },
+  "feather-dance": {
+    "categorie": "statut",
+    "nom_fr": "Danse Plumes",
+    "precision": 100,
+    "priorite": 0,
+    "puissance": null,
+    "type": "Vol"
+  },
+  "feint": {
+    "categorie": "physique",
+    "nom_fr": "Ruse",
+    "precision": 100,
+    "priorite": 2,
+    "puissance": 30,
+    "type": "Normal"
+  },
+  "fell-stinger": {
+    "categorie": "physique",
+    "nom_fr": "Dard Mortel",
+    "precision": 100,
+    "priorite": 0,
+    "puissance": 50,
+    "type": "Insecte"
+  },
+  "final-gambit": {
+    "categorie": "speciale",
+    "nom_fr": "Tout ou Rien",
+    "precision": 100,
+    "priorite": 0,
+    "puissance": null,
+    "type": "Combat"
+  },
+  "fire-blast": {
+    "categorie": "speciale",
+    "nom_fr": "Déflagration",
+    "precision": 85,
+    "priorite": 0,
+    "puissance": 110,
+    "type": "Feu"
+  },
+  "fire-fang": {
+    "categorie": "physique",
+    "nom_fr": "Crocs Feu",
+    "precision": 95,
+    "priorite": 0,
+    "puissance": 65,
+    "type": "Feu"
+  },
+  "fire-punch": {
+    "categorie": "physique",
+    "nom_fr": "Poing Feu",
+    "precision": 100,
+    "priorite": 0,
+    "puissance": 75,
+    "type": "Feu"
+  },
+  "fire-spin": {
+    "categorie": "speciale",
+    "nom_fr": "Danse Flammes",
+    "precision": 85,
+    "priorite": 0,
+    "puissance": 35,
+    "type": "Feu"
+  },
+  "fissure": {
+    "categorie": "physique",
+    "nom_fr": "Abîme",
+    "precision": 30,
+    "priorite": 0,
+    "puissance": null,
+    "type": "Sol"
+  },
+  "flail": {
+    "categorie": "physique",
+    "nom_fr": "Gigotage",
+    "precision": 100,
+    "priorite": 0,
+    "puissance": null,
+    "type": "Normal"
+  },
+  "flame-wheel": {
+    "categorie": "physique",
+    "nom_fr": "Roue de Feu",
+    "precision": 100,
+    "priorite": 0,
+    "puissance": 60,
+    "type": "Feu"
+  },
+  "flamethrower": {
+    "categorie": "speciale",
+    "nom_fr": "Lance-Flammes",
+    "precision": 100,
+    "priorite": 0,
+    "puissance": 90,
+    "type": "Feu"
+  },
+  "flare-blitz": {
+    "categorie": "physique",
+    "nom_fr": "Boutefeu",
+    "precision": 100,
+    "priorite": 0,
+    "puissance": 120,
+    "type": "Feu"
+  },
+  "flash-cannon": {
+    "categorie": "speciale",
+    "nom_fr": "Luminocanon",
+    "precision": 100,
+    "priorite": 0,
+    "puissance": 80,
+    "type": "Acier"
+  },
+  "flatter": {
+    "categorie": "statut",
+    "nom_fr": "Flatterie",
+    "precision": 100,
+    "priorite": 0,
+    "puissance": null,
+    "type": "Ténèbres"
+  },
+  "fling": {
+    "categorie": "physique",
+    "nom_fr": "Dégommage",
+    "precision": 100,
+    "priorite": 0,
+    "puissance": null,
+    "type": "Ténèbres"
+  },
+  "focus-energy": {
+    "categorie": "statut",
+    "nom_fr": "Puissance",
+    "precision": null,
+    "priorite": 0,
+    "puissance": null,
+    "type": "Normal"
+  },
+  "focus-punch": {
+    "categorie": "physique",
+    "nom_fr": "Mitra-Poing",
+    "precision": 100,
+    "priorite": -3,
+    "puissance": 150,
+    "type": "Combat"
+  },
+  "follow-me": {
+    "categorie": "statut",
+    "nom_fr": "Par Ici",
+    "precision": null,
+    "priorite": 2,
+    "puissance": null,
+    "type": "Normal"
+  },
+  "freeze-dry": {
+    "categorie": "speciale",
+    "nom_fr": "Lyophilisation",
+    "precision": 100,
+    "priorite": 0,
+    "puissance": 70,
+    "type": "Glace"
+  },
+  "fury-attack": {
+    "categorie": "physique",
+    "nom_fr": "Furie",
+    "precision": 85,
+    "priorite": 0,
+    "puissance": 15,
+    "type": "Normal"
+  },
+  "fury-cutter": {
+    "categorie": "physique",
+    "nom_fr": "Taillade",
+    "precision": 95,
+    "priorite": 0,
+    "puissance": 40,
+    "type": "Insecte"
+  },
+  "fury-swipes": {
+    "categorie": "physique",
+    "nom_fr": "Combo-Griffe",
+    "precision": 80,
+    "priorite": 0,
+    "puissance": 18,
+    "type": "Normal"
+  },
+  "future-sight": {
+    "categorie": "speciale",
+    "nom_fr": "Prescience",
+    "precision": 100,
+    "priorite": 0,
+    "puissance": 120,
+    "type": "Psy"
+  },
+  "gastro-acid": {
+    "categorie": "statut",
+    "nom_fr": "Suc Digestif",
+    "precision": 100,
+    "priorite": 0,
+    "puissance": null,
+    "type": "Poison"
+  },
+  "giga-drain": {
+    "categorie": "speciale",
+    "nom_fr": "Giga-Sangsue",
+    "precision": 100,
+    "priorite": 0,
+    "puissance": 75,
+    "type": "Plante"
+  },
+  "giga-impact": {
+    "categorie": "physique",
+    "nom_fr": "Giga Impact",
+    "precision": 90,
+    "priorite": 0,
+    "puissance": 150,
+    "type": "Normal"
+  },
+  "glare": {
+    "categorie": "statut",
+    "nom_fr": "Regard Médusant",
+    "precision": 100,
+    "priorite": 0,
+    "puissance": null,
+    "type": "Normal"
+  },
+  "grassy-terrain": {
+    "categorie": "statut",
+    "nom_fr": "Champ Herbu",
+    "precision": null,
+    "priorite": 0,
+    "puissance": null,
+    "type": "Plante"
+  },
+  "gravity": {
+    "categorie": "statut",
+    "nom_fr": "Gravité",
+    "precision": null,
+    "priorite": 0,
+    "puissance": null,
+    "type": "Psy"
+  },
+  "growl": {
+    "categorie": "statut",
+    "nom_fr": "Rugissement",
+    "precision": 100,
+    "priorite": 0,
+    "puissance": null,
+    "type": "Normal"
+  },
+  "growth": {
+    "categorie": "statut",
+    "nom_fr": "Croissance",
+    "precision": null,
+    "priorite": 0,
+    "puissance": null,
+    "type": "Normal"
+  },
+  "guard-swap": {
+    "categorie": "statut",
+    "nom_fr": "Permugarde",
+    "precision": null,
+    "priorite": 0,
+    "puissance": null,
+    "type": "Psy"
+  },
+  "guillotine": {
+    "categorie": "physique",
+    "nom_fr": "Guillotine",
+    "precision": 30,
+    "priorite": 0,
+    "puissance": null,
+    "type": "Normal"
+  },
+  "gunk-shot": {
+    "categorie": "physique",
+    "nom_fr": "Détricanon",
+    "precision": 80,
+    "priorite": 0,
+    "puissance": 120,
+    "type": "Poison"
+  },
+  "gust": {
+    "categorie": "speciale",
+    "nom_fr": "Tornade",
+    "precision": 100,
+    "priorite": 0,
+    "puissance": 40,
+    "type": "Vol"
+  },
+  "gyro-ball": {
+    "categorie": "physique",
+    "nom_fr": "Gyroballe",
+    "precision": 100,
+    "priorite": 0,
+    "puissance": null,
+    "type": "Acier"
+  },
+  "hammer-arm": {
+    "categorie": "physique",
+    "nom_fr": "Marto-Poing",
+    "precision": 90,
+    "priorite": 0,
+    "puissance": 100,
+    "type": "Combat"
+  },
+  "harden": {
+    "categorie": "statut",
+    "nom_fr": "Armure",
+    "precision": null,
+    "priorite": 0,
+    "puissance": null,
+    "type": "Normal"
+  },
+  "haze": {
+    "categorie": "statut",
+    "nom_fr": "Buée Noire",
+    "precision": null,
+    "priorite": 0,
+    "puissance": null,
+    "type": "Glace"
+  },
+  "headbutt": {
+    "categorie": "physique",
+    "nom_fr": "Coup d’Boule",
+    "precision": 100,
+    "priorite": 0,
+    "puissance": 70,
+    "type": "Normal"
+  },
+  "heal-pulse": {
+    "categorie": "statut",
+    "nom_fr": "Vibra Soin",
+    "precision": null,
+    "priorite": 0,
+    "puissance": null,
+    "type": "Psy"
+  },
+  "healing-wish": {
+    "categorie": "statut",
+    "nom_fr": "Vœu Soin",
+    "precision": null,
+    "priorite": 0,
+    "puissance": null,
+    "type": "Psy"
+  },
+  "heat-wave": {
+    "categorie": "speciale",
+    "nom_fr": "Canicule",
+    "precision": 90,
+    "priorite": 0,
+    "puissance": 95,
+    "type": "Feu"
+  },
+  "heavy-slam": {
+    "categorie": "physique",
+    "nom_fr": "Tacle Lourd",
+    "precision": 100,
+    "priorite": 0,
+    "puissance": null,
+    "type": "Acier"
+  },
+  "helping-hand": {
+    "categorie": "statut",
+    "nom_fr": "Coup d’Main",
+    "precision": null,
+    "priorite": 5,
+    "puissance": null,
+    "type": "Normal"
+  },
+  "hex": {
+    "categorie": "speciale",
+    "nom_fr": "Châtiment",
+    "precision": 100,
+    "priorite": 0,
+    "puissance": 65,
+    "type": "Spectre"
+  },
+  "high-horsepower": {
+    "categorie": "physique",
+    "nom_fr": "Cavalerie Lourde",
+    "precision": 95,
+    "priorite": 0,
+    "puissance": 95,
+    "type": "Sol"
+  },
+  "high-jump-kick": {
+    "categorie": "physique",
+    "nom_fr": "Pied Voltige",
+    "precision": 90,
+    "priorite": 0,
+    "puissance": 130,
+    "type": "Combat"
+  },
+  "horn-attack": {
+    "categorie": "physique",
+    "nom_fr": "Koud’Korne",
+    "precision": 100,
+    "priorite": 0,
+    "puissance": 65,
+    "type": "Normal"
+  },
+  "horn-drill": {
+    "categorie": "physique",
+    "nom_fr": "Empal’Korne",
+    "precision": 30,
+    "priorite": 0,
+    "puissance": null,
+    "type": "Normal"
+  },
+  "howl": {
+    "categorie": "statut",
+    "nom_fr": "Grondement",
+    "precision": null,
+    "priorite": 0,
+    "puissance": null,
+    "type": "Normal"
+  },
+  "hurricane": {
+    "categorie": "speciale",
+    "nom_fr": "Vent Violent",
+    "precision": 70,
+    "priorite": 0,
+    "puissance": 110,
+    "type": "Vol"
+  },
+  "hydro-pump": {
+    "categorie": "speciale",
+    "nom_fr": "Hydrocanon",
+    "precision": 80,
+    "priorite": 0,
+    "puissance": 110,
+    "type": "Eau"
+  },
+  "hyper-beam": {
+    "categorie": "speciale",
+    "nom_fr": "Ultralaser",
+    "precision": 90,
+    "priorite": 0,
+    "puissance": 150,
+    "type": "Normal"
+  },
+  "hyper-voice": {
+    "categorie": "speciale",
+    "nom_fr": "Mégaphone",
+    "precision": 100,
+    "priorite": 0,
+    "puissance": 90,
+    "type": "Normal"
+  },
+  "hypnosis": {
+    "categorie": "statut",
+    "nom_fr": "Hypnose",
+    "precision": 60,
+    "priorite": 0,
+    "puissance": null,
+    "type": "Psy"
+  },
+  "ice-beam": {
+    "categorie": "speciale",
+    "nom_fr": "Laser Glace",
+    "precision": 100,
+    "priorite": 0,
+    "puissance": 90,
+    "type": "Glace"
+  },
+  "ice-fang": {
+    "categorie": "physique",
+    "nom_fr": "Crocs Givre",
+    "precision": 95,
+    "priorite": 0,
+    "puissance": 65,
+    "type": "Glace"
+  },
+  "ice-punch": {
+    "categorie": "physique",
+    "nom_fr": "Poing Glace",
+    "precision": 100,
+    "priorite": 0,
+    "puissance": 75,
+    "type": "Glace"
+  },
+  "ice-shard": {
+    "categorie": "physique",
+    "nom_fr": "Éclats Glace",
+    "precision": 100,
+    "priorite": 1,
+    "puissance": 40,
+    "type": "Glace"
+  },
+  "icicle-crash": {
+    "categorie": "physique",
+    "nom_fr": "Chute Glace",
+    "precision": 90,
+    "priorite": 0,
+    "puissance": 85,
+    "type": "Glace"
+  },
+  "icicle-spear": {
+    "categorie": "physique",
+    "nom_fr": "Stalactite",
+    "precision": 100,
+    "priorite": 0,
+    "puissance": 25,
+    "type": "Glace"
+  },
+  "icy-wind": {
+    "categorie": "speciale",
+    "nom_fr": "Vent Glace",
+    "precision": 95,
+    "priorite": 0,
+    "puissance": 55,
+    "type": "Glace"
+  },
+  "imprison": {
+    "categorie": "statut",
+    "nom_fr": "Possessif",
+    "precision": null,
+    "priorite": 0,
+    "puissance": null,
+    "type": "Psy"
+  },
+  "incinerate": {
+    "categorie": "speciale",
+    "nom_fr": "Calcination",
+    "precision": 100,
+    "priorite": 0,
+    "puissance": 60,
+    "type": "Feu"
+  },
+  "inferno": {
+    "categorie": "speciale",
+    "nom_fr": "Feu d’Enfer",
+    "precision": 50,
+    "priorite": 0,
+    "puissance": 100,
+    "type": "Feu"
+  },
+  "iron-defense": {
+    "categorie": "statut",
+    "nom_fr": "Mur de Fer",
+    "precision": null,
+    "priorite": 0,
+    "puissance": null,
+    "type": "Acier"
+  },
+  "iron-head": {
+    "categorie": "physique",
+    "nom_fr": "Tête de Fer",
+    "precision": 100,
+    "priorite": 0,
+    "puissance": 80,
+    "type": "Acier"
+  },
+  "iron-tail": {
+    "categorie": "physique",
+    "nom_fr": "Queue de Fer",
+    "precision": 75,
+    "priorite": 0,
+    "puissance": 100,
+    "type": "Acier"
+  },
+  "knock-off": {
+    "categorie": "physique",
+    "nom_fr": "Sabotage",
+    "precision": 100,
+    "priorite": 0,
+    "puissance": 65,
+    "type": "Ténèbres"
+  },
+  "laser-focus": {
+    "categorie": "statut",
+    "nom_fr": "Affilage",
+    "precision": null,
+    "priorite": 0,
+    "puissance": null,
+    "type": "Normal"
+  },
+  "last-resort": {
+    "categorie": "physique",
+    "nom_fr": "Dernier Recours",
+    "precision": 100,
+    "priorite": 0,
+    "puissance": 140,
+    "type": "Normal"
+  },
+  "lava-plume": {
+    "categorie": "speciale",
+    "nom_fr": "Ébullilave",
+    "precision": 100,
+    "priorite": 0,
+    "puissance": 80,
+    "type": "Feu"
+  },
+  "leaf-blade": {
+    "categorie": "physique",
+    "nom_fr": "Lame Feuille",
+    "precision": 100,
+    "priorite": 0,
+    "puissance": 90,
+    "type": "Plante"
+  },
+  "leaf-storm": {
+    "categorie": "speciale",
+    "nom_fr": "Tempête Verte",
+    "precision": 90,
+    "priorite": 0,
+    "puissance": 130,
+    "type": "Plante"
+  },
+  "leech-life": {
+    "categorie": "physique",
+    "nom_fr": "Vampirisme",
+    "precision": 100,
+    "priorite": 0,
+    "puissance": 80,
+    "type": "Insecte"
+  },
+  "leech-seed": {
+    "categorie": "statut",
+    "nom_fr": "Vampigraine",
+    "precision": 90,
+    "priorite": 0,
+    "puissance": null,
+    "type": "Plante"
+  },
+  "leer": {
+    "categorie": "statut",
+    "nom_fr": "Groz’Yeux",
+    "precision": 100,
+    "priorite": 0,
+    "puissance": null,
+    "type": "Normal"
+  },
+  "lick": {
+    "categorie": "physique",
+    "nom_fr": "Léchouille",
+    "precision": 100,
+    "priorite": 0,
+    "puissance": 30,
+    "type": "Spectre"
+  },
+  "life-dew": {
+    "categorie": "statut",
+    "nom_fr": "Fontaine de Vie",
+    "precision": null,
+    "priorite": 0,
+    "puissance": null,
+    "type": "Eau"
+  },
+  "light-screen": {
+    "categorie": "statut",
+    "nom_fr": "Mur Lumière",
+    "precision": null,
+    "priorite": 0,
+    "puissance": null,
+    "type": "Psy"
+  },
+  "liquidation": {
+    "categorie": "physique",
+    "nom_fr": "Aqua-Brèche",
+    "precision": 100,
+    "priorite": 0,
+    "puissance": 85,
+    "type": "Eau"
+  },
+  "lock-on": {
+    "categorie": "statut",
+    "nom_fr": "Verrouillage",
+    "precision": null,
+    "priorite": 0,
+    "puissance": null,
+    "type": "Normal"
+  },
+  "lovely-kiss": {
+    "categorie": "statut",
+    "nom_fr": "Grobisou",
+    "precision": 75,
+    "priorite": 0,
+    "puissance": null,
+    "type": "Normal"
+  },
+  "low-kick": {
+    "categorie": "physique",
+    "nom_fr": "Balayage",
+    "precision": 100,
+    "priorite": 0,
+    "puissance": null,
+    "type": "Combat"
+  },
+  "low-sweep": {
+    "categorie": "physique",
+    "nom_fr": "Balayette",
+    "precision": 100,
+    "priorite": 0,
+    "puissance": 65,
+    "type": "Combat"
+  },
+  "mach-punch": {
+    "categorie": "physique",
+    "nom_fr": "Mach Punch",
+    "precision": 100,
+    "priorite": 1,
+    "puissance": 40,
+    "type": "Combat"
+  },
+  "magnet-rise": {
+    "categorie": "statut",
+    "nom_fr": "Vol Magnétik",
+    "precision": null,
+    "priorite": 0,
+    "puissance": null,
+    "type": "Électrik"
+  },
+  "magnetic-flux": {
+    "categorie": "statut",
+    "nom_fr": "Magné-Contrôle",
+    "precision": null,
+    "priorite": 0,
+    "puissance": null,
+    "type": "Électrik"
+  },
+  "mean-look": {
+    "categorie": "statut",
+    "nom_fr": "Regard Noir",
+    "precision": null,
+    "priorite": 0,
+    "puissance": null,
+    "type": "Normal"
+  },
+  "mega-drain": {
+    "categorie": "speciale",
+    "nom_fr": "Méga-Sangsue",
+    "precision": 100,
+    "priorite": 0,
+    "puissance": 40,
+    "type": "Plante"
+  },
+  "mega-kick": {
+    "categorie": "physique",
+    "nom_fr": "Ultimawashi",
+    "precision": 75,
+    "priorite": 0,
+    "puissance": 120,
+    "type": "Normal"
+  },
+  "mega-punch": {
+    "categorie": "physique",
+    "nom_fr": "Ultimapoing",
+    "precision": 85,
+    "priorite": 0,
+    "puissance": 80,
+    "type": "Normal"
+  },
+  "megahorn": {
+    "categorie": "physique",
+    "nom_fr": "Mégacorne",
+    "precision": 85,
+    "priorite": 0,
+    "puissance": 120,
+    "type": "Insecte"
+  },
+  "memento": {
+    "categorie": "statut",
+    "nom_fr": "Souvenir",
+    "precision": 100,
+    "priorite": 0,
+    "puissance": null,
+    "type": "Ténèbres"
+  },
+  "metal-claw": {
+    "categorie": "physique",
+    "nom_fr": "Griffe Acier",
+    "precision": 95,
+    "priorite": 0,
+    "puissance": 50,
+    "type": "Acier"
+  },
+  "metal-sound": {
+    "categorie": "statut",
+    "nom_fr": "Strido-Son",
+    "precision": 85,
+    "priorite": 0,
+    "puissance": null,
+    "type": "Acier"
+  },
+  "meteor-mash": {
+    "categorie": "physique",
+    "nom_fr": "Poing Météore",
+    "precision": 90,
+    "priorite": 0,
+    "puissance": 90,
+    "type": "Acier"
+  },
+  "metronome": {
+    "categorie": "statut",
+    "nom_fr": "Métronome",
+    "precision": null,
+    "priorite": 0,
+    "puissance": null,
+    "type": "Normal"
+  },
+  "mimic": {
+    "categorie": "statut",
+    "nom_fr": "Copie",
+    "precision": null,
+    "priorite": 0,
+    "puissance": null,
+    "type": "Normal"
+  },
+  "minimize": {
+    "categorie": "statut",
+    "nom_fr": "Lilliput",
+    "precision": null,
+    "priorite": 0,
+    "puissance": null,
+    "type": "Normal"
+  },
+  "mirror-coat": {
+    "categorie": "speciale",
+    "nom_fr": "Voile Miroir",
+    "precision": 100,
+    "priorite": -5,
+    "puissance": null,
+    "type": "Psy"
+  },
+  "mist": {
+    "categorie": "statut",
+    "nom_fr": "Brume",
+    "precision": null,
+    "priorite": 0,
+    "puissance": null,
+    "type": "Glace"
+  },
+  "moonblast": {
+    "categorie": "speciale",
+    "nom_fr": "Pouvoir Lunaire",
+    "precision": 100,
+    "priorite": 0,
+    "puissance": 95,
+    "type": "Fée"
+  },
+  "moonlight": {
+    "categorie": "statut",
+    "nom_fr": "Rayon Lune",
+    "precision": null,
+    "priorite": 0,
+    "puissance": null,
+    "type": "Fée"
+  },
+  "mud-shot": {
+    "categorie": "speciale",
+    "nom_fr": "Tir de Boue",
+    "precision": 95,
+    "priorite": 0,
+    "puissance": 55,
+    "type": "Sol"
+  },
+  "mud-slap": {
+    "categorie": "speciale",
+    "nom_fr": "Coud’Boue",
+    "precision": 100,
+    "priorite": 0,
+    "puissance": 20,
+    "type": "Sol"
+  },
+  "muddy-water": {
+    "categorie": "speciale",
+    "nom_fr": "Ocroupi",
+    "precision": 85,
+    "priorite": 0,
+    "puissance": 90,
+    "type": "Eau"
+  },
+  "nasty-plot": {
+    "categorie": "statut",
+    "nom_fr": "Machination",
+    "precision": null,
+    "priorite": 0,
+    "puissance": null,
+    "type": "Ténèbres"
+  },
+  "night-shade": {
+    "categorie": "speciale",
+    "nom_fr": "Ombre Nocturne",
+    "precision": 100,
+    "priorite": 0,
+    "puissance": null,
+    "type": "Spectre"
+  },
+  "night-slash": {
+    "categorie": "physique",
+    "nom_fr": "Tranche-Nuit",
+    "precision": 100,
+    "priorite": 0,
+    "puissance": 70,
+    "type": "Ténèbres"
+  },
+  "nuzzle": {
+    "categorie": "physique",
+    "nom_fr": "Frotte-Frimousse",
+    "precision": 100,
+    "priorite": 0,
+    "puissance": 20,
+    "type": "Électrik"
+  },
+  "outrage": {
+    "categorie": "physique",
+    "nom_fr": "Colère",
+    "precision": 100,
+    "priorite": 0,
+    "puissance": 120,
+    "type": "Dragon"
+  },
+  "overheat": {
+    "categorie": "speciale",
+    "nom_fr": "Surchauffe",
+    "precision": 90,
+    "priorite": 0,
+    "puissance": 130,
+    "type": "Feu"
+  },
+  "pay-day": {
+    "categorie": "physique",
+    "nom_fr": "Jackpot",
+    "precision": 100,
+    "priorite": 0,
+    "puissance": 40,
+    "type": "Normal"
+  },
+  "payback": {
+    "categorie": "physique",
+    "nom_fr": "Représailles",
+    "precision": 100,
+    "priorite": 0,
+    "puissance": 50,
+    "type": "Ténèbres"
+  },
+  "peck": {
+    "categorie": "physique",
+    "nom_fr": "Picpic",
+    "precision": 100,
+    "priorite": 0,
+    "puissance": 35,
+    "type": "Vol"
+  },
+  "perish-song": {
+    "categorie": "statut",
+    "nom_fr": "Requiem",
+    "precision": null,
+    "priorite": 0,
+    "puissance": null,
+    "type": "Normal"
+  },
+  "petal-blizzard": {
+    "categorie": "physique",
+    "nom_fr": "Tempête Florale",
+    "precision": 100,
+    "priorite": 0,
+    "puissance": 90,
+    "type": "Plante"
+  },
+  "petal-dance": {
+    "categorie": "speciale",
+    "nom_fr": "Danse Fleurs",
+    "precision": 100,
+    "priorite": 0,
+    "puissance": 120,
+    "type": "Plante"
+  },
+  "pin-missile": {
+    "categorie": "physique",
+    "nom_fr": "Dard-Nuée",
+    "precision": 95,
+    "priorite": 0,
+    "puissance": 25,
+    "type": "Insecte"
+  },
+  "play-nice": {
+    "categorie": "statut",
+    "nom_fr": "Camaraderie",
+    "precision": null,
+    "priorite": 0,
+    "puissance": null,
+    "type": "Normal"
+  },
+  "play-rough": {
+    "categorie": "physique",
+    "nom_fr": "Câlinerie",
+    "precision": 90,
+    "priorite": 0,
+    "puissance": 90,
+    "type": "Fée"
+  },
+  "pluck": {
+    "categorie": "physique",
+    "nom_fr": "Picore",
+    "precision": 100,
+    "priorite": 0,
+    "puissance": 60,
+    "type": "Vol"
+  },
+  "poison-fang": {
+    "categorie": "physique",
+    "nom_fr": "Crochet Venin",
+    "precision": 100,
+    "priorite": 0,
+    "puissance": 50,
+    "type": "Poison"
+  },
+  "poison-gas": {
+    "categorie": "statut",
+    "nom_fr": "Gaz Toxik",
+    "precision": 90,
+    "priorite": 0,
+    "puissance": null,
+    "type": "Poison"
+  },
+  "poison-jab": {
+    "categorie": "physique",
+    "nom_fr": "Direct Toxik",
+    "precision": 100,
+    "priorite": 0,
+    "puissance": 80,
+    "type": "Poison"
+  },
+  "poison-powder": {
+    "categorie": "statut",
+    "nom_fr": "Poudre Toxik",
+    "precision": 75,
+    "priorite": 0,
+    "puissance": null,
+    "type": "Poison"
+  },
+  "poison-sting": {
+    "categorie": "physique",
+    "nom_fr": "Dard-Venin",
+    "precision": 100,
+    "priorite": 0,
+    "puissance": 15,
+    "type": "Poison"
+  },
+  "pound": {
+    "categorie": "physique",
+    "nom_fr": "Écras’Face",
+    "precision": 100,
+    "priorite": 0,
+    "puissance": 40,
+    "type": "Normal"
+  },
+  "powder-snow": {
+    "categorie": "speciale",
+    "nom_fr": "Poudreuse",
+    "precision": 100,
+    "priorite": 0,
+    "puissance": 40,
+    "type": "Glace"
+  },
+  "power-gem": {
+    "categorie": "speciale",
+    "nom_fr": "Rayon Gemme",
+    "precision": 100,
+    "priorite": 0,
+    "puissance": 80,
+    "type": "Roche"
+  },
+  "power-swap": {
+    "categorie": "statut",
+    "nom_fr": "Permuforce",
+    "precision": null,
+    "priorite": 0,
+    "puissance": null,
+    "type": "Psy"
+  },
+  "power-whip": {
+    "categorie": "physique",
+    "nom_fr": "Mégafouet",
+    "precision": 85,
+    "priorite": 0,
+    "puissance": 120,
+    "type": "Plante"
+  },
+  "protect": {
+    "categorie": "statut",
+    "nom_fr": "Abri",
+    "precision": null,
+    "priorite": 4,
+    "puissance": null,
+    "type": "Normal"
+  },
+  "psybeam": {
+    "categorie": "speciale",
+    "nom_fr": "Rafale Psy",
+    "precision": 100,
+    "priorite": 0,
+    "puissance": 65,
+    "type": "Psy"
+  },
+  "psych-up": {
+    "categorie": "statut",
+    "nom_fr": "Boost",
+    "precision": null,
+    "priorite": 0,
+    "puissance": null,
+    "type": "Normal"
+  },
+  "psychic": {
+    "categorie": "speciale",
+    "nom_fr": "Psyko",
+    "precision": 100,
+    "priorite": 0,
+    "puissance": 90,
+    "type": "Psy"
+  },
+  "psycho-cut": {
+    "categorie": "physique",
+    "nom_fr": "Coupe Psycho",
+    "precision": 100,
+    "priorite": 0,
+    "puissance": 70,
+    "type": "Psy"
+  },
+  "psyshock": {
+    "categorie": "speciale",
+    "nom_fr": "Choc Psy",
+    "precision": 100,
+    "priorite": 0,
+    "puissance": 80,
+    "type": "Psy"
+  },
+  "psystrike": {
+    "categorie": "speciale",
+    "nom_fr": "Frappe Psy",
+    "precision": 100,
+    "priorite": 0,
+    "puissance": 100,
+    "type": "Psy"
+  },
+  "quick-attack": {
+    "categorie": "physique",
+    "nom_fr": "Vive-Attaque",
+    "precision": 100,
+    "priorite": 1,
+    "puissance": 40,
+    "type": "Normal"
+  },
+  "quick-guard": {
+    "categorie": "statut",
+    "nom_fr": "Prévention",
+    "precision": null,
+    "priorite": 3,
+    "puissance": null,
+    "type": "Combat"
+  },
+  "quiver-dance": {
+    "categorie": "statut",
+    "nom_fr": "Papillodanse",
+    "precision": null,
+    "priorite": 0,
+    "puissance": null,
+    "type": "Insecte"
+  },
+  "rage-fist": {
+    "categorie": "physique",
+    "nom_fr": "Poing de Colère",
+    "precision": 100,
+    "priorite": 0,
+    "puissance": 50,
+    "type": "Spectre"
+  },
+  "rage-powder": {
+    "categorie": "statut",
+    "nom_fr": "Poudre Fureur",
+    "precision": null,
+    "priorite": 2,
+    "puissance": null,
+    "type": "Insecte"
+  },
+  "raging-bull": {
+    "categorie": "physique",
+    "nom_fr": "Taurogne",
+    "precision": 100,
+    "priorite": 0,
+    "puissance": 90,
+    "type": "Normal"
+  },
+  "rain-dance": {
+    "categorie": "statut",
+    "nom_fr": "Danse Pluie",
+    "precision": null,
+    "priorite": 0,
+    "puissance": null,
+    "type": "Eau"
+  },
+  "rapid-spin": {
+    "categorie": "physique",
+    "nom_fr": "Tour Rapide",
+    "precision": 100,
+    "priorite": 0,
+    "puissance": 50,
+    "type": "Normal"
+  },
+  "razor-leaf": {
+    "categorie": "physique",
+    "nom_fr": "Tranch’Herbe",
+    "precision": 95,
+    "priorite": 0,
+    "puissance": 55,
+    "type": "Plante"
+  },
+  "razor-shell": {
+    "categorie": "physique",
+    "nom_fr": "Coqui-Lame",
+    "precision": 95,
+    "priorite": 0,
+    "puissance": 75,
+    "type": "Eau"
+  },
+  "recover": {
+    "categorie": "statut",
+    "nom_fr": "Soin",
+    "precision": null,
+    "priorite": 0,
+    "puissance": null,
+    "type": "Normal"
+  },
+  "recycle": {
+    "categorie": "statut",
+    "nom_fr": "Recyclage",
+    "precision": null,
+    "priorite": 0,
+    "puissance": null,
+    "type": "Normal"
+  },
+  "reflect": {
+    "categorie": "statut",
+    "nom_fr": "Protection",
+    "precision": null,
+    "priorite": 0,
+    "puissance": null,
+    "type": "Psy"
+  },
+  "reflect-type": {
+    "categorie": "statut",
+    "nom_fr": "Copie-Type",
+    "precision": null,
+    "priorite": 0,
+    "puissance": null,
+    "type": "Normal"
+  },
+  "rest": {
+    "categorie": "statut",
+    "nom_fr": "Repos",
+    "precision": null,
+    "priorite": 0,
+    "puissance": null,
+    "type": "Psy"
+  },
+  "retaliate": {
+    "categorie": "physique",
+    "nom_fr": "Vengeance",
+    "precision": 100,
+    "priorite": 0,
+    "puissance": 70,
+    "type": "Normal"
+  },
+  "reversal": {
+    "categorie": "physique",
+    "nom_fr": "Contre",
+    "precision": 100,
+    "priorite": 0,
+    "puissance": null,
+    "type": "Combat"
+  },
+  "roar": {
+    "categorie": "statut",
+    "nom_fr": "Hurlement",
+    "precision": null,
+    "priorite": -6,
+    "puissance": null,
+    "type": "Normal"
+  },
+  "rock-blast": {
+    "categorie": "physique",
+    "nom_fr": "Boule Roc",
+    "precision": 90,
+    "priorite": 0,
+    "puissance": 25,
+    "type": "Roche"
+  },
+  "rock-polish": {
+    "categorie": "statut",
+    "nom_fr": "Poliroche",
+    "precision": null,
+    "priorite": 0,
+    "puissance": null,
+    "type": "Roche"
+  },
+  "rock-slide": {
+    "categorie": "physique",
+    "nom_fr": "Éboulement",
+    "precision": 90,
+    "priorite": 0,
+    "puissance": 75,
+    "type": "Roche"
+  },
+  "rock-smash": {
+    "categorie": "physique",
+    "nom_fr": "Éclate-Roc",
+    "precision": 100,
+    "priorite": 0,
+    "puissance": 40,
+    "type": "Combat"
+  },
+  "rock-throw": {
+    "categorie": "physique",
+    "nom_fr": "Jet-Pierres",
+    "precision": 90,
+    "priorite": 0,
+    "puissance": 50,
+    "type": "Roche"
+  },
+  "rollout": {
+    "categorie": "physique",
+    "nom_fr": "Roulade",
+    "precision": 90,
+    "priorite": 0,
+    "puissance": 30,
+    "type": "Roche"
+  },
+  "roost": {
+    "categorie": "statut",
+    "nom_fr": "Atterrissage",
+    "precision": null,
+    "priorite": 0,
+    "puissance": null,
+    "type": "Vol"
+  },
+  "round": {
+    "categorie": "speciale",
+    "nom_fr": "Chant Canon",
+    "precision": 100,
+    "priorite": 0,
+    "puissance": 60,
+    "type": "Normal"
+  },
+  "safeguard": {
+    "categorie": "statut",
+    "nom_fr": "Rune Protect",
+    "precision": null,
+    "priorite": 0,
+    "puissance": null,
+    "type": "Normal"
+  },
+  "sand-attack": {
+    "categorie": "statut",
+    "nom_fr": "Jet de Sable",
+    "precision": 100,
+    "priorite": 0,
+    "puissance": null,
+    "type": "Sol"
+  },
+  "sand-tomb": {
+    "categorie": "physique",
+    "nom_fr": "Tourbi-Sable",
+    "precision": 85,
+    "priorite": 0,
+    "puissance": 35,
+    "type": "Sol"
+  },
+  "sandstorm": {
+    "categorie": "statut",
+    "nom_fr": "Tempête de Sable",
+    "precision": null,
+    "priorite": 0,
+    "puissance": null,
+    "type": "Roche"
+  },
+  "scary-face": {
+    "categorie": "statut",
+    "nom_fr": "Grimace",
+    "precision": 100,
+    "priorite": 0,
+    "puissance": null,
+    "type": "Normal"
+  },
+  "scratch": {
+    "categorie": "physique",
+    "nom_fr": "Griffe",
+    "precision": 100,
+    "priorite": 0,
+    "puissance": 40,
+    "type": "Normal"
+  },
+  "screech": {
+    "categorie": "statut",
+    "nom_fr": "Grincement",
+    "precision": 85,
+    "priorite": 0,
+    "puissance": null,
+    "type": "Normal"
+  },
+  "seed-bomb": {
+    "categorie": "physique",
+    "nom_fr": "Canon Graine",
+    "precision": 100,
+    "priorite": 0,
+    "puissance": 80,
+    "type": "Plante"
+  },
+  "seismic-toss": {
+    "categorie": "physique",
+    "nom_fr": "Frappe Atlas",
+    "precision": 100,
+    "priorite": 0,
+    "puissance": null,
+    "type": "Combat"
+  },
+  "self-destruct": {
+    "categorie": "physique",
+    "nom_fr": "Destruction",
+    "precision": 100,
+    "priorite": 0,
+    "puissance": 200,
+    "type": "Normal"
+  },
+  "shadow-ball": {
+    "categorie": "speciale",
+    "nom_fr": "Ball’Ombre",
+    "precision": 100,
+    "priorite": 0,
+    "puissance": 80,
+    "type": "Spectre"
+  },
+  "shadow-punch": {
+    "categorie": "physique",
+    "nom_fr": "Poing Ombre",
+    "precision": null,
+    "priorite": 0,
+    "puissance": 60,
+    "type": "Spectre"
+  },
+  "sheer-cold": {
+    "categorie": "speciale",
+    "nom_fr": "Glaciation",
+    "precision": 30,
+    "priorite": 0,
+    "puissance": null,
+    "type": "Glace"
+  },
+  "shell-smash": {
+    "categorie": "statut",
+    "nom_fr": "Exuviation",
+    "precision": null,
+    "priorite": 0,
+    "puissance": null,
+    "type": "Normal"
+  },
+  "shock-wave": {
+    "categorie": "speciale",
+    "nom_fr": "Onde de Choc",
+    "precision": null,
+    "priorite": 0,
+    "puissance": 60,
+    "type": "Électrik"
+  },
+  "sing": {
+    "categorie": "statut",
+    "nom_fr": "Berceuse",
+    "precision": 55,
+    "priorite": 0,
+    "puissance": null,
+    "type": "Normal"
+  },
+  "sky-attack": {
+    "categorie": "physique",
+    "nom_fr": "Piqué",
+    "precision": 90,
+    "priorite": 0,
+    "puissance": 140,
+    "type": "Vol"
+  },
+  "slack-off": {
+    "categorie": "statut",
+    "nom_fr": "Paresse",
+    "precision": null,
+    "priorite": 0,
+    "puissance": null,
+    "type": "Normal"
+  },
+  "slam": {
+    "categorie": "physique",
+    "nom_fr": "Souplesse",
+    "precision": 75,
+    "priorite": 0,
+    "puissance": 80,
+    "type": "Normal"
+  },
+  "slash": {
+    "categorie": "physique",
+    "nom_fr": "Tranche",
+    "precision": 100,
+    "priorite": 0,
+    "puissance": 70,
+    "type": "Normal"
+  },
+  "sleep-powder": {
+    "categorie": "statut",
+    "nom_fr": "Poudre Dodo",
+    "precision": 75,
+    "priorite": 0,
+    "puissance": null,
+    "type": "Plante"
+  },
+  "sleep-talk": {
+    "categorie": "statut",
+    "nom_fr": "Blabla Dodo",
+    "precision": null,
+    "priorite": 0,
+    "puissance": null,
+    "type": "Normal"
+  },
+  "sludge": {
+    "categorie": "speciale",
+    "nom_fr": "Détritus",
+    "precision": 100,
+    "priorite": 0,
+    "puissance": 65,
+    "type": "Poison"
+  },
+  "sludge-bomb": {
+    "categorie": "speciale",
+    "nom_fr": "Bombe Beurk",
+    "precision": 100,
+    "priorite": 0,
+    "puissance": 90,
+    "type": "Poison"
+  },
+  "sludge-wave": {
+    "categorie": "speciale",
+    "nom_fr": "Cradovague",
+    "precision": 100,
+    "priorite": 0,
+    "puissance": 95,
+    "type": "Poison"
+  },
+  "smack-down": {
+    "categorie": "physique",
+    "nom_fr": "Anti-Air",
+    "precision": 100,
+    "priorite": 0,
+    "puissance": 50,
+    "type": "Roche"
+  },
+  "smog": {
+    "categorie": "speciale",
+    "nom_fr": "Purédpois",
+    "precision": 70,
+    "priorite": 0,
+    "puissance": 30,
+    "type": "Poison"
+  },
+  "smokescreen": {
+    "categorie": "statut",
+    "nom_fr": "Brouillard",
+    "precision": 100,
+    "priorite": 0,
+    "puissance": null,
+    "type": "Normal"
+  },
+  "snore": {
+    "categorie": "speciale",
+    "nom_fr": "Ronflement",
+    "precision": 100,
+    "priorite": 0,
+    "puissance": 50,
+    "type": "Normal"
+  },
+  "snowscape": {
+    "categorie": "statut",
+    "nom_fr": "Chute de Neige",
+    "precision": null,
+    "priorite": 0,
+    "puissance": 0,
+    "type": "Glace"
+  },
+  "soak": {
+    "categorie": "statut",
+    "nom_fr": "Détrempage",
+    "precision": 100,
+    "priorite": 0,
+    "puissance": null,
+    "type": "Eau"
+  },
+  "soft-boiled": {
+    "categorie": "statut",
+    "nom_fr": "E-Coque",
+    "precision": null,
+    "priorite": 0,
+    "puissance": null,
+    "type": "Normal"
+  },
+  "solar-beam": {
+    "categorie": "speciale",
+    "nom_fr": "Lance-Soleil",
+    "precision": 100,
+    "priorite": 0,
+    "puissance": 120,
+    "type": "Plante"
+  },
+  "spark": {
+    "categorie": "physique",
+    "nom_fr": "Étincelle",
+    "precision": 100,
+    "priorite": 0,
+    "puissance": 65,
+    "type": "Électrik"
+  },
+  "spikes": {
+    "categorie": "statut",
+    "nom_fr": "Picots",
+    "precision": null,
+    "priorite": 0,
+    "puissance": null,
+    "type": "Sol"
+  },
+  "spit-up": {
+    "categorie": "speciale",
+    "nom_fr": "Relâche",
+    "precision": 100,
+    "priorite": 0,
+    "puissance": null,
+    "type": "Normal"
+  },
+  "spite": {
+    "categorie": "statut",
+    "nom_fr": "Dépit",
+    "precision": 100,
+    "priorite": 0,
+    "puissance": null,
+    "type": "Spectre"
+  },
+  "splash": {
+    "categorie": "statut",
+    "nom_fr": "Trempette",
+    "precision": null,
+    "priorite": 0,
+    "puissance": null,
+    "type": "Normal"
+  },
+  "spore": {
+    "categorie": "statut",
+    "nom_fr": "Spore",
+    "precision": 100,
+    "priorite": 0,
+    "puissance": null,
+    "type": "Plante"
+  },
+  "stealth-rock": {
+    "categorie": "statut",
+    "nom_fr": "Piège de Roc",
+    "precision": null,
+    "priorite": 0,
+    "puissance": null,
+    "type": "Roche"
+  },
+  "stockpile": {
+    "categorie": "statut",
+    "nom_fr": "Stockage",
+    "precision": null,
+    "priorite": 0,
+    "puissance": null,
+    "type": "Normal"
+  },
+  "stomp": {
+    "categorie": "physique",
+    "nom_fr": "Écrasement",
+    "precision": 100,
+    "priorite": 0,
+    "puissance": 65,
+    "type": "Normal"
+  },
+  "stomping-tantrum": {
+    "categorie": "physique",
+    "nom_fr": "Trépignement",
+    "precision": 100,
+    "priorite": 0,
+    "puissance": 75,
+    "type": "Sol"
+  },
+  "stone-edge": {
+    "categorie": "physique",
+    "nom_fr": "Lame de Roc",
+    "precision": 80,
+    "priorite": 0,
+    "puissance": 100,
+    "type": "Roche"
+  },
+  "stored-power": {
+    "categorie": "speciale",
+    "nom_fr": "Force Ajoutée",
+    "precision": 100,
+    "priorite": 0,
+    "puissance": 20,
+    "type": "Psy"
+  },
+  "storm-throw": {
+    "categorie": "physique",
+    "nom_fr": "Yama Arashi",
+    "precision": 100,
+    "priorite": 0,
+    "puissance": 60,
+    "type": "Combat"
+  },
+  "strength": {
+    "categorie": "physique",
+    "nom_fr": "Force",
+    "precision": 100,
+    "priorite": 0,
+    "puissance": 80,
+    "type": "Normal"
+  },
+  "string-shot": {
+    "categorie": "statut",
+    "nom_fr": "Sécrétion",
+    "precision": 95,
+    "priorite": 0,
+    "puissance": null,
+    "type": "Insecte"
+  },
+  "stun-spore": {
+    "categorie": "statut",
+    "nom_fr": "Para-Spore",
+    "precision": 75,
+    "priorite": 0,
+    "puissance": null,
+    "type": "Plante"
+  },
+  "submission": {
+    "categorie": "physique",
+    "nom_fr": "Sacrifice",
+    "precision": 80,
+    "priorite": 0,
+    "puissance": 80,
+    "type": "Combat"
+  },
+  "sucker-punch": {
+    "categorie": "physique",
+    "nom_fr": "Coup Bas",
+    "precision": 100,
+    "priorite": 1,
+    "puissance": 70,
+    "type": "Ténèbres"
+  },
+  "sunny-day": {
+    "categorie": "statut",
+    "nom_fr": "Zénith",
+    "precision": null,
+    "priorite": 0,
+    "puissance": null,
+    "type": "Feu"
+  },
+  "super-fang": {
+    "categorie": "physique",
+    "nom_fr": "Croc Fatal",
+    "precision": 90,
+    "priorite": 0,
+    "puissance": null,
+    "type": "Normal"
+  },
+  "superpower": {
+    "categorie": "physique",
+    "nom_fr": "Surpuissance",
+    "precision": 100,
+    "priorite": 0,
+    "puissance": 120,
+    "type": "Combat"
+  },
+  "supersonic": {
+    "categorie": "statut",
+    "nom_fr": "Ultrason",
+    "precision": 55,
+    "priorite": 0,
+    "puissance": null,
+    "type": "Normal"
+  },
+  "surf": {
+    "categorie": "speciale",
+    "nom_fr": "Surf",
+    "precision": 100,
+    "priorite": 0,
+    "puissance": 90,
+    "type": "Eau"
+  },
+  "swagger": {
+    "categorie": "statut",
+    "nom_fr": "Vantardise",
+    "precision": 85,
+    "priorite": 0,
+    "puissance": null,
+    "type": "Normal"
+  },
+  "swallow": {
+    "categorie": "statut",
+    "nom_fr": "Avale",
+    "precision": null,
+    "priorite": 0,
+    "puissance": null,
+    "type": "Normal"
+  },
+  "sweet-kiss": {
+    "categorie": "statut",
+    "nom_fr": "Doux Baiser",
+    "precision": 75,
+    "priorite": 0,
+    "puissance": null,
+    "type": "Fée"
+  },
+  "sweet-scent": {
+    "categorie": "statut",
+    "nom_fr": "Doux Parfum",
+    "precision": 100,
+    "priorite": 0,
+    "puissance": null,
+    "type": "Normal"
+  },
+  "swift": {
+    "categorie": "speciale",
+    "nom_fr": "Météores",
+    "precision": null,
+    "priorite": 0,
+    "puissance": 60,
+    "type": "Normal"
+  },
+  "switcheroo": {
+    "categorie": "statut",
+    "nom_fr": "Passe-Passe",
+    "precision": 100,
+    "priorite": 0,
+    "puissance": null,
+    "type": "Ténèbres"
+  },
+  "swords-dance": {
+    "categorie": "statut",
+    "nom_fr": "Danse Lames",
+    "precision": null,
+    "priorite": 0,
+    "puissance": null,
+    "type": "Normal"
+  },
+  "synthesis": {
+    "categorie": "statut",
+    "nom_fr": "Synthèse",
+    "precision": null,
+    "priorite": 0,
+    "puissance": null,
+    "type": "Plante"
+  },
+  "tackle": {
+    "categorie": "physique",
+    "nom_fr": "Charge",
+    "precision": 100,
+    "priorite": 0,
+    "puissance": 40,
+    "type": "Normal"
+  },
+  "tail-whip": {
+    "categorie": "statut",
+    "nom_fr": "Mimi-Queue",
+    "precision": 100,
+    "priorite": 0,
+    "puissance": null,
+    "type": "Normal"
+  },
+  "tailwind": {
+    "categorie": "statut",
+    "nom_fr": "Vent Arrière",
+    "precision": null,
+    "priorite": 0,
+    "puissance": null,
+    "type": "Vol"
+  },
+  "take-down": {
+    "categorie": "physique",
+    "nom_fr": "Bélier",
+    "precision": 85,
+    "priorite": 0,
+    "puissance": 90,
+    "type": "Normal"
+  },
+  "taunt": {
+    "categorie": "statut",
+    "nom_fr": "Provoc",
+    "precision": 100,
+    "priorite": 0,
+    "puissance": null,
+    "type": "Ténèbres"
+  },
+  "teleport": {
+    "categorie": "statut",
+    "nom_fr": "Téléport",
+    "precision": null,
+    "priorite": -6,
+    "puissance": null,
+    "type": "Psy"
+  },
+  "thrash": {
+    "categorie": "physique",
+    "nom_fr": "Mania",
+    "precision": 100,
+    "priorite": 0,
+    "puissance": 120,
+    "type": "Normal"
+  },
+  "thunder": {
+    "categorie": "speciale",
+    "nom_fr": "Fatal-Foudre",
+    "precision": 70,
+    "priorite": 0,
+    "puissance": 110,
+    "type": "Électrik"
+  },
+  "thunder-fang": {
+    "categorie": "physique",
+    "nom_fr": "Crocs Éclair",
+    "precision": 95,
+    "priorite": 0,
+    "puissance": 65,
+    "type": "Électrik"
+  },
+  "thunder-punch": {
+    "categorie": "physique",
+    "nom_fr": "Poing Éclair",
+    "precision": 100,
+    "priorite": 0,
+    "puissance": 75,
+    "type": "Électrik"
+  },
+  "thunder-shock": {
+    "categorie": "speciale",
+    "nom_fr": "Éclair",
+    "precision": 100,
+    "priorite": 0,
+    "puissance": 40,
+    "type": "Électrik"
+  },
+  "thunder-wave": {
+    "categorie": "statut",
+    "nom_fr": "Cage Éclair",
+    "precision": 90,
+    "priorite": 0,
+    "puissance": null,
+    "type": "Électrik"
+  },
+  "thunderbolt": {
+    "categorie": "speciale",
+    "nom_fr": "Tonnerre",
+    "precision": 100,
+    "priorite": 0,
+    "puissance": 90,
+    "type": "Électrik"
+  },
+  "toxic": {
+    "categorie": "statut",
+    "nom_fr": "Toxik",
+    "precision": 90,
+    "priorite": 0,
+    "puissance": null,
+    "type": "Poison"
+  },
+  "toxic-spikes": {
+    "categorie": "statut",
+    "nom_fr": "Pics Toxik",
+    "precision": null,
+    "priorite": 0,
+    "puissance": null,
+    "type": "Poison"
+  },
+  "transform": {
+    "categorie": "statut",
+    "nom_fr": "Morphing",
+    "precision": null,
+    "priorite": 0,
+    "puissance": null,
+    "type": "Normal"
+  },
+  "tri-attack": {
+    "categorie": "speciale",
+    "nom_fr": "Triplattaque",
+    "precision": 100,
+    "priorite": 0,
+    "puissance": 80,
+    "type": "Normal"
+  },
+  "twister": {
+    "categorie": "speciale",
+    "nom_fr": "Ouragan",
+    "precision": 100,
+    "priorite": 0,
+    "puissance": 40,
+    "type": "Dragon"
+  },
+  "uproar": {
+    "categorie": "speciale",
+    "nom_fr": "Brouhaha",
+    "precision": 100,
+    "priorite": 0,
+    "puissance": 90,
+    "type": "Normal"
+  },
+  "vacuum-wave": {
+    "categorie": "speciale",
+    "nom_fr": "Onde Vide",
+    "precision": 100,
+    "priorite": 1,
+    "puissance": 40,
+    "type": "Combat"
+  },
+  "venoshock": {
+    "categorie": "speciale",
+    "nom_fr": "Choc Venin",
+    "precision": 100,
+    "priorite": 0,
+    "puissance": 65,
+    "type": "Poison"
+  },
+  "vice-grip": {
+    "categorie": "physique",
+    "nom_fr": "Force Poigne",
+    "precision": 100,
+    "priorite": 0,
+    "puissance": 55,
+    "type": "Normal"
+  },
+  "vine-whip": {
+    "categorie": "physique",
+    "nom_fr": "Fouet Lianes",
+    "precision": 100,
+    "priorite": 0,
+    "puissance": 45,
+    "type": "Plante"
+  },
+  "vital-throw": {
+    "categorie": "physique",
+    "nom_fr": "Corps Perdu",
+    "precision": null,
+    "priorite": -1,
+    "puissance": 70,
+    "type": "Combat"
+  },
+  "water-gun": {
+    "categorie": "speciale",
+    "nom_fr": "Pistolet à O",
+    "precision": 100,
+    "priorite": 0,
+    "puissance": 40,
+    "type": "Eau"
+  },
+  "water-pulse": {
+    "categorie": "speciale",
+    "nom_fr": "Vibraqua",
+    "precision": 100,
+    "priorite": 0,
+    "puissance": 60,
+    "type": "Eau"
+  },
+  "waterfall": {
+    "categorie": "physique",
+    "nom_fr": "Cascade",
+    "precision": 100,
+    "priorite": 0,
+    "puissance": 80,
+    "type": "Eau"
+  },
+  "wave-crash": {
+    "categorie": "physique",
+    "nom_fr": "Aquatacle",
+    "precision": 100,
+    "priorite": 0,
+    "puissance": 120,
+    "type": "Eau"
+  },
+  "whirlpool": {
+    "categorie": "speciale",
+    "nom_fr": "Siphon",
+    "precision": 85,
+    "priorite": 0,
+    "puissance": 35,
+    "type": "Eau"
+  },
+  "whirlwind": {
+    "categorie": "statut",
+    "nom_fr": "Cyclone",
+    "precision": null,
+    "priorite": -6,
+    "puissance": null,
+    "type": "Normal"
+  },
+  "wide-guard": {
+    "categorie": "statut",
+    "nom_fr": "Garde Large",
+    "precision": null,
+    "priorite": 3,
+    "puissance": null,
+    "type": "Roche"
+  },
+  "will-o-wisp": {
+    "categorie": "statut",
+    "nom_fr": "Feu Follet",
+    "precision": 85,
+    "priorite": 0,
+    "puissance": null,
+    "type": "Feu"
+  },
+  "wing-attack": {
+    "categorie": "physique",
+    "nom_fr": "Cru-Ailes",
+    "precision": 100,
+    "priorite": 0,
+    "puissance": 60,
+    "type": "Vol"
+  },
+  "withdraw": {
+    "categorie": "statut",
+    "nom_fr": "Repli",
+    "precision": null,
+    "priorite": 0,
+    "puissance": null,
+    "type": "Eau"
+  },
+  "wonder-room": {
+    "categorie": "statut",
+    "nom_fr": "Zone Étrange",
+    "precision": null,
+    "priorite": 0,
+    "puissance": null,
+    "type": "Psy"
+  },
+  "wood-hammer": {
+    "categorie": "physique",
+    "nom_fr": "Martobois",
+    "precision": 100,
+    "priorite": 0,
+    "puissance": 120,
+    "type": "Plante"
+  },
+  "work-up": {
+    "categorie": "statut",
+    "nom_fr": "Rengorgement",
+    "precision": null,
+    "priorite": 0,
+    "puissance": null,
+    "type": "Normal"
+  },
+  "worry-seed": {
+    "categorie": "statut",
+    "nom_fr": "Soucigraine",
+    "precision": 100,
+    "priorite": 0,
+    "puissance": null,
+    "type": "Plante"
+  },
+  "wrap": {
+    "categorie": "physique",
+    "nom_fr": "Ligotage",
+    "precision": 90,
+    "priorite": 0,
+    "puissance": 15,
+    "type": "Normal"
+  },
+  "x-scissor": {
+    "categorie": "physique",
+    "nom_fr": "Plaie Croix",
+    "precision": 100,
+    "priorite": 0,
+    "puissance": 80,
+    "type": "Insecte"
+  },
+  "yawn": {
+    "categorie": "statut",
+    "nom_fr": "Bâillement",
+    "precision": null,
+    "priorite": 0,
+    "puissance": null,
+    "type": "Normal"
+  },
+  "zap-cannon": {
+    "categorie": "speciale",
+    "nom_fr": "Élecanon",
+    "precision": 50,
+    "priorite": 0,
+    "puissance": 120,
+    "type": "Électrik"
+  },
+  "zen-headbutt": {
+    "categorie": "physique",
+    "nom_fr": "Psykoud’Boul",
+    "precision": 90,
+    "priorite": 0,
+    "puissance": 80,
+    "type": "Psy"
+  }
+}

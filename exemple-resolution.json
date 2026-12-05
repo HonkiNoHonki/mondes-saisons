@@ -1,0 +1,130 @@
+{
+  "combat": {
+    "adversaire": {
+      "espece": 19,
+      "niveau": 10,
+      "pv_max": 40,
+      "shiny": false,
+      "surnom": null
+    },
+    "evenements": [
+      {
+        "kind": "entree"
+      },
+      {
+        "attaque": "thunder-shock",
+        "camp": "joueur",
+        "critique": true,
+        "de": {
+          "face": 20,
+          "modificateur": 3,
+          "total": 23
+        },
+        "degats": 18,
+        "kind": "attaque",
+        "pv_cible_apres": 22,
+        "resultat": "nette",
+        "seuil": 4
+      },
+      {
+        "camp": "adversaire",
+        "kind": "statut",
+        "statut": "paralysie"
+      },
+      {
+        "attaque": "tackle",
+        "camp": "adversaire",
+        "de": {
+          "face": 7,
+          "modificateur": 2,
+          "total": 9
+        },
+        "degats": 3,
+        "kind": "attaque",
+        "pv_cible_apres": 45,
+        "resultat": "partielle",
+        "seuil": 10
+      },
+      {
+        "attaque": "quick-attack",
+        "camp": "joueur",
+        "de": {
+          "face": 2,
+          "modificateur": 3,
+          "total": 5
+        },
+        "degats": 0,
+        "kind": "attaque",
+        "pv_cible_apres": 22,
+        "resultat": "echec",
+        "seuil": 10
+      },
+      {
+        "issue": "victoire",
+        "kind": "fin"
+      }
+    ],
+    "joueur": {
+      "espece": 25,
+      "fiche": "Volt",
+      "niveau": 12,
+      "pv_max": 48,
+      "shiny": false,
+      "surnom": "Volt"
+    },
+    "lieu": "plaine"
+  },
+  "details_techniques": "🎲 Détails des calculs :\n- Éclair (Volt, niv. 12) : dé face 20 + mod. 3 = 23, seuil 4 → NETTE, 20 naturel = critique. Dégâts : ⌊40 ÷ 10⌋ + dé de niveau = 18. Rattata : 40 → 22 PV.\n- Statut : Éclair paralyse le Rattata (paralysie ⚡).\n- Charge (Rattata, niv. 10) : dé face 7 + mod. 2 = 9, seuil 10 → partielle (1 sous le seuil), dégâts ÷ 2 = 3. Volt : 48 → 45 PV.\n- Vive-Attaque (Volt) : dé face 2 + mod. 3 = 5, seuil 10 → échec franc, 0 dégât.\n- Fin du combat : victoire, le Rattata reste debout à 22 PV (40 → 22), affaibli et paralysé. Capture déclarée dans les effets : Miette rejoint l'équipe à 22 PV, pv_max 40 (celui du combat).\n- Progression (règle 11) : combat réel terminé → Volt +1 niveau (12 → 13), +2 PV max.",
+  "effets": {
+    "argent_delta": 450,
+    "badge": null,
+    "captures": [
+      {
+        "caractere": "Méfiant",
+        "espece": 19,
+        "niveau": 10,
+        "pv_actuels": 22,
+        "surnom": "Miette",
+        "pv_max": 40
+      }
+    ],
+    "dex_vus": [
+      19,
+      25
+    ],
+    "niveaux": [
+      {
+        "evolution": null,
+        "fiche": "Volt",
+        "niveau": 13,
+        "nouvelle_attaque": "iron-tail"
+      }
+    ],
+    "objets": [
+      {
+        "delta": 1,
+        "nom": "Potion"
+      }
+    ],
+    "pv": [
+      {
+        "fiche": "Volt",
+        "pv_actuels": 45
+      }
+    ],
+    "recompenses": [
+      {
+        "beneficiaire": "Axel",
+        "detail": "₽450 du dresseur vaincu"
+      }
+    ]
+  },
+  "horloge": {
+    "affichage": "Jour 3 — 14:20",
+    "duree_minutes": 15
+  },
+  "narration": "Route 1, en début d'après-midi. Un Rattata sauvage bondit hors des hautes herbes et barre le chemin à Volt. Le combat est bref mais complet : un Éclair critique ouvre le bal, la Charge du Rattata ne fait qu'effleurer Volt, paralysé dans la foulée, puis une Vive-Attaque manque sa cible. Le Rattata tient toujours debout, à 22 PV, affaibli et paralysé : Axel lance une Poké Ball — Miette rejoint l'équipe ! Un dresseur témoin de la scène, battu la veille par ce même Rattata, offre sa récompense.",
+  "tour": 12,
+  "type": "resolution",
+  "id": "exemple-tour-12"
+}

@@ -1,0 +1,963 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mondes &amp; Saisons — D&amp;D Pokémon</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Press+Start+2P&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#79c7f2; --bg2:#4a9fd8; --carte:#fffef9; --carte2:#eef6ff; --bord:#20304f;
+  --txt:#1d2a44; --doux:#5a6b8c; --accent:#e3352b; --accent2:#1f7ac0; --jaune:#ffcb05;
+  --ok:#2e9e4f; --ko:#d92c2c; --mid:#f5a524; --rayon:18px;
+  --shadow:0 4px 0 var(--bord);
+}
+body.ton-sombre{
+  --bg:#241d3f; --bg2:#171130; --carte:#2e2753; --carte2:#383064; --bord:#0e0a26;
+  --txt:#f2eefc; --doux:#b3a9d9; --carte-texte:#f2eefc;
+}
+*{box-sizing:border-box}
+html{background:var(--bg)}
+body{margin:0;color:var(--txt);font-family:'Baloo 2',-apple-system,'Segoe UI',Roboto,sans-serif;font-size:16px;min-height:100vh;
+  background:linear-gradient(180deg,var(--bg) 0%,var(--bg2) 100%);background-attachment:fixed}
+body.ton-sombre .carte,body.ton-sombre input,body.ton-sombre textarea,body.ton-sombre select{color:var(--txt)}
+.wrap{max-width:760px;margin:0 auto;padding:14px 14px 90px}
+h1.logo{font-family:'Press Start 2P',monospace;font-size:19px;line-height:1.5;text-align:center;color:#1d3a8f;
+  background:#fdf6dd;border:3px solid #7d130c;border-radius:14px;box-shadow:0 4px 0 #7d130c;padding:14px 8px;margin:6px 0 4px}
+body.ton-sombre h1.logo{color:#1d3a8f}
+.sous{text-align:center;font-weight:700;margin:8px 0 14px;text-shadow:0 1px 0 rgba(255,255,255,.35)}
+body.ton-sombre .sous{text-shadow:none;color:var(--doux)}
+.carte{background:var(--carte);border:3px solid var(--bord);border-radius:var(--rayon);padding:16px 15px;margin:14px 0;box-shadow:var(--shadow)}
+.carte h2{font-family:'Press Start 2P',monospace;font-size:14px;line-height:1.6;margin:0 0 12px;color:var(--txt)}
+.carte h3{margin:14px 0 8px;font-size:17px}
+.btn{display:block;width:100%;border:3px solid var(--bord);border-radius:14px;padding:13px;font-size:16.5px;font-weight:800;cursor:pointer;margin:9px 0;font-family:inherit;background:linear-gradient(180deg,#fff,#eef3fb);color:#1d2a44;box-shadow:0 4px 0 var(--bord);transition:transform .08s,box-shadow .15s}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--bord)}
+.btn-rouge{background:linear-gradient(180deg,#ff6a5e,#e3352b);color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.3)}
+.btn-jaune{background:linear-gradient(180deg,#ffe066,#ffcb05);color:#4a3200}
+.btn-petit{width:auto;display:inline-block;padding:8px 16px;font-size:14.5px;margin:4px 4px 4px 0}
+.btn-fantome{background:var(--carte);color:var(--txt);border-width:2.5px;box-shadow:0 3px 0 rgba(32,48,79,.55)}
+label{display:block;font-size:12.5px;font-weight:800;letter-spacing:.5px;text-transform:uppercase;color:var(--doux);margin:13px 0 5px}
+input[type=text],select,textarea{width:100%;background:#fff;border:2.5px solid var(--bord);border-radius:12px;color:#1d2a44;padding:12px;font-size:16px;font-family:inherit}
+body.ton-sombre input,body.ton-sombre select,body.ton-sombre textarea{background:#241d45;color:#f2eefc}
+textarea{min-height:96px;resize:vertical}
+.pastille{display:inline-block;background:#fff;border:2px solid var(--bord);border-radius:999px;padding:4px 12px;font-size:13px;font-weight:700;margin:2px 3px 2px 0;color:#1d2a44}
+.pastille.ok{border-color:var(--ok);color:#176b31;background:#e4f7e9}
+.pastille.attente{color:var(--doux)}
+.note{font-size:13.5px;color:var(--doux);line-height:1.5}
+.erreur{background:#ffe3e0;border:2.5px solid var(--ko);border-radius:12px;padding:11px 13px;font-size:14px;margin:10px 0;color:#7a1410;display:none}
+.alertebox{background:#fff3d6;border:2.5px solid var(--mid);border-radius:12px;padding:11px 13px;font-size:14px;margin:10px 0;color:#6b4a00;display:none}
+.okbox{background:#e4f7e9;border:2.5px solid var(--ok);border-radius:12px;padding:11px 13px;font-size:14px;margin:10px 0;color:#14532a;display:none}
+/* Navigation bas */
+nav#barre{position:fixed;left:0;right:0;bottom:0;background:var(--carte);border-top:3px solid var(--bord);display:none;z-index:40;padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
+nav#barre.on{display:flex;justify-content:space-around}
+nav#barre button{background:none;border:none;font-family:inherit;font-weight:800;font-size:11.5px;color:var(--doux);cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px 2px}
+nav#barre button .ic{font-size:20px}
+nav#barre button.actif{color:var(--accent)}
+/* Barre du haut monde actif */
+#haut{display:none;align-items:center;gap:8px;flex-wrap:wrap;margin:10px 0 0}
+#haut.on{display:flex}
+#haut .pastille{margin:0 3px 0 0}
+#btn-son{margin-left:auto}
+/* Saisons */
+.saison{display:flex;gap:12px;align-items:center;background:var(--carte2);border:2.5px solid var(--bord);border-radius:14px;padding:12px;margin:9px 0}
+.saison.verrouillee{opacity:.62;filter:grayscale(.35)}
+.saison .num{font-family:'Press Start 2P',monospace;font-size:13px;background:var(--jaune);border:2.5px solid var(--bord);border-radius:10px;padding:8px 7px;color:#4a3200;flex:0 0 auto}
+.saison .infos{flex:1}
+.saison .titre{font-weight:800;font-size:16.5px}
+.saison .meta{font-size:13px;color:var(--doux);font-weight:600}
+.cadenas{font-size:22px}
+/* Équipe / fiches */
+.fiche{display:flex;gap:13px;background:var(--carte2);border:2.5px solid var(--bord);border-radius:14px;padding:12px;margin:10px 0;align-items:flex-start}
+.fiche img.art{width:104px;height:104px;object-fit:contain;background:radial-gradient(circle at 50% 65%,#fff 0 46%,#dcecfb 47% 100%);border:2.5px solid var(--bord);border-radius:12px;flex:0 0 auto}
+.fiche .corps{flex:1;min-width:0}
+.fiche .nom{font-weight:800;font-size:18px}
+.fiche .esp{font-size:13.5px;color:var(--doux);font-weight:700}
+.barre-pv{height:14px;background:#3a3a3a;border:2px solid var(--bord);border-radius:999px;overflow:hidden;margin:6px 0 3px}
+.barre-pv>i{display:block;height:100%;background:linear-gradient(180deg,#7ee787,#2e9e4f);transition:width .8s ease}
+.barre-pv>i.moy{background:linear-gradient(180deg,#ffd76a,#f5a524)}
+.barre-pv>i.bas{background:linear-gradient(180deg,#ff8a7a,#e5483c)}
+.type-pill{display:inline-block;border-radius:999px;padding:2px 10px;font-size:12px;font-weight:800;color:#fff;text-shadow:0 1px 1px rgba(0,0,0,.35);margin-right:4px;border:2px solid rgba(0,0,0,.25)}
+.atk{display:inline-block;background:#fff;border:2px solid var(--bord);border-radius:999px;padding:3px 11px;font-size:13px;font-weight:700;margin:2px 3px 2px 0;color:#1d2a44}
+/* Journal */
+.entree{background:var(--carte2);border:2px solid #b9d2ea;border-left:5px solid var(--accent2);border-radius:12px;padding:12px 13px;margin:9px 0}
+body.ton-sombre .entree{border-color:#554d8a}
+.entree .tete{font-weight:800;font-size:14px;margin-bottom:5px}
+.entree details{margin-top:8px}
+.entree summary{cursor:pointer;font-weight:700;font-size:13.5px}
+.des-bloc{font-family:ui-monospace,Menlo,monospace;font-size:12.5px;background:#fff;color:#44506b;border:1.5px dashed #9db2d4;border-radius:9px;padding:8px 10px;margin-top:7px;white-space:pre-wrap;line-height:1.55}
+body.ton-sombre .des-bloc{background:#241d45;color:#cfc6f2}
+/* Dex */
+.dex-grille{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:9px}
+.dex-case{background:#fff;border:2.5px solid var(--bord);border-radius:12px;padding:7px 4px;text-align:center;color:#1d2a44}
+.dex-case img{width:64px;height:64px;object-fit:contain}
+.dex-case .dn{font-size:12px;font-weight:800;line-height:1.25}
+.dex-case .dnum{font-size:11px;color:#8a97ad;font-weight:700}
+.dex-case.nonvu img{filter:brightness(0) opacity(.35)}
+.dex-case.nonvu .dn{color:#8a97ad}
+.dex-case.capture{border-color:var(--ok);background:#eefaf1;box-shadow:0 3px 0 var(--ok)}
+/* Combat */
+#vue-combat{position:fixed;inset:0;z-index:60;display:none;flex-direction:column;background:#10101c}
+#vue-combat.on{display:flex}
+.scene{position:relative;flex:1;overflow:hidden;min-height:300px}
+.scene .ciel{position:absolute;inset:0}
+.lieu-plaine .ciel{background:linear-gradient(180deg,#8ed6ff 0%,#cdeffd 45%,#8fce6e 45.2%,#6cb84f 100%)}
+.lieu-plaine .ciel::after{content:"";position:absolute;left:0;right:0;top:44%;height:10px;background:#a5dd8d;opacity:.7}
+.lieu-grotte .ciel{background:linear-gradient(180deg,#241d33 0%,#3a2f52 55%,#574a75 55.2%,#463a61 100%)}
+.lieu-foret .ciel{background:linear-gradient(180deg,#bfe8c8 0%,#dff5da 40%,#5da864 40.2%,#3f7d46 100%)}
+.lieu-mer .ciel{background:linear-gradient(180deg,#aee3ff 0%,#d8f4ff 38%,#3f9fd8 38.2%,#2b7fb8 100%)}
+.lieu-arene .ciel{background:linear-gradient(180deg,#574a75 0%,#8a7bb5 45%,#c9b458 45.2%,#a8913f 100%)}
+.lieu-ville .ciel{background:linear-gradient(180deg,#ffd9a0 0%,#ffecc9 45%,#9a8f7d 45.2%,#7d7261 100%)}
+.plateau{position:absolute;width:62%;height:21%;border-radius:50%;background:radial-gradient(ellipse at center,rgba(255,255,255,.5),rgba(0,0,0,.14) 70%,transparent 72%)}
+.plateau.adv{right:2%;top:34%}
+.plateau.jou{left:2%;bottom:13%}
+.sprite{position:absolute;width:38%;max-width:230px;image-rendering:auto;filter:drop-shadow(0 8px 6px rgba(0,0,0,.3));z-index:3}
+.sprite.adv{right:8%;top:12%}
+.sprite.jou{left:6%;bottom:16%;width:44%;max-width:260px}
+@keyframes popin{0%{transform:scale(0)}70%{transform:scale(1.15)}100%{transform:scale(1)}}
+.pop{animation:popin .45s ease}
+@keyframes tremble{0%,100%{transform:translate(0,0)}20%{transform:translate(-9px,3px)}40%{transform:translate(8px,-3px)}60%{transform:translate(-6px,-2px)}80%{transform:translate(5px,2px)}}
+.tremble{animation:tremble .45s ease}
+.tremble-fort{animation:tremble .7s ease 2}
+@keyframes flashcoup{0%{filter:brightness(3) drop-shadow(0 0 12px #fff)}100%{filter:brightness(1)}}
+.flash{animation:flashcoup .35s ease}
+@keyframes charge{0%{transform:translateX(0)}45%{transform:translateX(38%) scale(1.05)}100%{transform:translateX(0)}}
+@keyframes chargeAdv{0%{transform:translateX(0)}45%{transform:translateX(-38%) scale(1.05)}100%{transform:translateX(0)}}
+.charge-jou{animation:charge .5s ease}
+.charge-adv{animation:chargeAdv .5s ease}
+@keyframes chute{to{transform:translateY(46px);opacity:0}}
+.ko-anim{animation:chute .9s ease forwards}
+@keyframes auraPulse{0%,100%{filter:drop-shadow(0 0 0 rgba(255,220,80,0))}50%{filter:drop-shadow(0 0 22px rgba(255,220,80,.95)) brightness(1.25)}}
+.aura{animation:auraPulse .8s ease 2}
+.projectile{position:absolute;width:34px;height:34px;border-radius:50%;z-index:5;pointer-events:none;
+  background:radial-gradient(circle at 35% 35%,#fff,#ffd76a 45%,#f08c1e);box-shadow:0 0 18px 6px rgba(255,180,60,.75)}
+.boite-pv{position:absolute;background:rgba(255,254,249,.96);border:3px solid var(--bord);border-radius:12px;padding:8px 12px;min-width:190px;z-index:4;box-shadow:0 3px 0 rgba(0,0,0,.35);color:#1d2a44}
+.boite-pv.adv{left:4%;top:5%}
+.boite-pv.jou{right:4%;bottom:24%}
+.boite-pv .bnom{font-weight:800;font-size:15.5px}
+.boite-pv .bniv{float:right;font-weight:800;font-size:13.5px;color:#5a6b8c}
+.statut-ic{font-size:15px;margin-left:4px}
+.coins{position:absolute;z-index:4;display:flex;gap:4px}
+.coins.adv{left:4%;top:calc(5% + 86px)}
+.coins.jou{right:4%;bottom:calc(24% + 88px)}
+.ball{width:17px;height:17px;border-radius:50%;border:2px solid #222;background:linear-gradient(180deg,#e3352b 0 46%,#222 46% 54%,#fff 54% 100%);position:relative}
+.ball::after{content:"";position:absolute;left:50%;top:50%;width:5px;height:5px;border-radius:50%;background:#fff;border:1.5px solid #222;transform:translate(-50%,-50%)}
+.ball.ko{background:linear-gradient(180deg,#8a8a8a 0 46%,#222 46% 54%,#cfcfcf 54% 100%);opacity:.55}
+#combat-bas{background:#fffef9;border-top:3px solid var(--bord);padding:13px 15px;color:#1d2a44}
+#combat-log{font-size:16.5px;font-weight:700;min-height:52px;line-height:1.45}
+#combat-bas .btn{margin-bottom:0}
+/* Badge plein écran */
+#vue-badge{position:fixed;inset:0;z-index:70;display:none;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 35%,#3a2f7a,#171130 75%);text-align:center;padding:20px}
+#vue-badge.on{display:flex}
+#vue-badge .medaille{font-size:110px;animation:popin .6s ease}
+#vue-badge h2{font-family:'Press Start 2P',monospace;color:#ffcb05;font-size:19px;line-height:1.7;text-shadow:0 3px 0 #7d130c}
+#vue-badge p{color:#f2eefc;font-weight:700;font-size:17px}
+.confetti{position:absolute;top:-14px;width:11px;height:16px;border-radius:2px;animation:confchute linear forwards;z-index:1}
+@keyframes confchute{to{transform:translateY(105vh) rotate(720deg)}}
+.vue{display:none}
+.vue.on{display:block}
+.monde-ligne{display:flex;gap:10px;align-items:center;background:var(--carte2);border:2.5px solid var(--bord);border-radius:14px;padding:12px;margin:9px 0}
+.monde-ligne .infos{flex:1}
+.objet-ligne{display:flex;justify-content:space-between;padding:7px 2px;border-bottom:1.5px dashed #b9c6da;font-weight:700}
+.medaille-ligne{display:flex;gap:11px;align-items:flex-start;background:var(--carte2);border:2.5px solid var(--bord);border-radius:13px;padding:10px 12px;margin:8px 0}
+.medaille-ligne .mi{font-size:30px}
+.medaille-ligne .vide{opacity:.45;filter:grayscale(1)}
+.etat-tour{font-family:'Press Start 2P',monospace;font-size:11.5px;line-height:1.7;text-align:center;border:3px solid var(--bord);border-radius:12px;padding:10px;background:#fdf6dd;color:#1d2a44;box-shadow:0 3px 0 var(--bord)}
+.etat-tour.resolution{background:#ffe3e0}
+.etat-tour.resolu{background:#e4f7e9}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1 class="logo">MONDES<br>&amp; SAISONS</h1>
+  <p class="sous">D&amp;D Pokémon — une campagne, neuf saisons, un héritage.</p>
+
+  <div id="haut">
+    <span class="pastille" id="haut-monde">—</span>
+    <span class="pastille" id="haut-horloge">Jour 1 — 08:00</span>
+    <span class="pastille" id="haut-argent">₽3 000</span>
+    <span class="pastille" id="haut-badges">Badges 0/8</span>
+    <button class="btn btn-petit btn-fantome" id="btn-son" type="button">🔊 Son : ON</button>
+  </div>
+
+  <!-- ACCUEIL -->
+  <section class="vue" id="vue-accueil">
+    <div class="carte">
+      <h2>🌍 MES MONDES</h2>
+      <div id="liste-mondes"></div>
+      <p class="note" id="aucun-monde">Aucun monde pour l'instant. Crée le tien : la saison 1 commence à Kanto.</p>
+      <button class="btn btn-rouge" id="btn-nouveau" type="button">✨ Créer un nouveau monde</button>
+    </div>
+    <div class="carte">
+      <h2>📖 LA CAMPAGNE</h2>
+      <p class="note" style="color:var(--txt);font-size:14.5px">Neuf saisons, neuf régions, de Kanto à Paldea, puis le <b>Tournoi des Champions</b>. Entre chaque saison, l'<b>héritage synchronisé</b> transmet 3 Pokémon, 30 % de l'argent (plafond ₽3 000) et 2 objets legacy. Saison 1 — Kanto : <b>« Le neuvième badge »</b>, un badge apocryphe qui fausse les qualifications de la Ligue. Les antagonistes : les <b>Héritiers</b>.</p>
+    </div>
+  </section>
+
+  <!-- CRÉATION -->
+  <section class="vue" id="vue-creation">
+    <div class="carte">
+      <h2>✨ NOUVEAU MONDE</h2>
+      <label for="cr-dresseur">Nom du dresseur</label>
+      <input type="text" id="cr-dresseur" placeholder="Ex. Axel" maxlength="30">
+      <label for="cr-monde">Nom du monde</label>
+      <input type="text" id="cr-monde" placeholder="Ex. Aube de Kanto" maxlength="40">
+      <label for="cr-ton">Ton du monde</label>
+      <select id="cr-ton">
+        <option value="leger" selected>Léger (défaut)</option>
+        <option value="sombre">Sombre</option>
+      </select>
+      <label for="cr-starter">Pokémon de départ (starter, niveau 5, PV pleins)</label>
+      <select id="cr-starter">
+        <option value="1" selected>Bulbizarre (n°1) — Plante/Poison</option>
+        <option value="4">Salamèche (n°4) — Feu</option>
+        <option value="7">Carapuce (n°7) — Eau</option>
+      </select>
+      <label for="cr-starter-surnom">Surnom du starter (optionnel)</label>
+      <input type="text" id="cr-starter-surnom" placeholder="Ex. Volt" maxlength="30">
+      <label>Région de la saison 1</label>
+      <p class="pastille ok">S1 — Kanto · Génération 1 · Dex 151 (imposée en v1)</p>
+      <p class="note">État initial : ₽3 000, aucun badge, saison 1, jour 1 à 08:00. Les 8 médaillons de Kanto et leurs effets passifs sont déclarés dès maintenant dans le Passeport — jamais de surprise.</p>
+      <div class="erreur" id="cr-erreur"></div>
+      <button class="btn btn-rouge" id="btn-creer" type="button">🚀 Commencer la saison 1</button>
+      <button class="btn btn-fantome" id="btn-retour-accueil" type="button">← Retour</button>
+    </div>
+  </section>
+
+  <!-- SAISONS -->
+  <section class="vue" id="vue-saisons">
+    <div class="carte">
+      <h2>🗓️ LES SAISONS</h2>
+      <div id="liste-saisons"></div>
+      <p class="note">Chaque mécanique signature s'active <b>au moment venu</b>, à l'ouverture de sa saison — déclarée ici dès la création, jamais en surprise.</p>
+    </div>
+  </section>
+
+  <!-- JOUER -->
+  <section class="vue" id="vue-jouer">
+    <div class="carte">
+      <h2>🎲 JOUER — TOUR <span id="j-tour">1</span></h2>
+      <div class="etat-tour" id="j-etat">EN ATTENTE D'ANNONCE</div>
+      <label for="j-annonce">Ton annonce (ce que fait ton dresseur)</label>
+      <textarea id="j-annonce" placeholder="Ex. Je sors de Bourg Palette et je prends la Route 1 vers Jadielle…"></textarea>
+      <button class="btn btn-rouge" id="btn-envoyer" type="button">📣 Envoyer l'annonce</button>
+      <p class="note">Mode B+ hybride : l'annonce passe le tour en « résolution en cours ». La résolution du MJ (Muse, dans le fil) s'importe ci-dessous au format JSON — elle fait foi pour tout l'état du monde.</p>
+    </div>
+    <div class="carte">
+      <h2>📥 IMPORTER UNE RÉSOLUTION</h2>
+      <label for="j-import">Résolution JSON (coller le texte, ou choisir un fichier)</label>
+      <textarea id="j-import" placeholder='{"type":"resolution","tour":1,…}' style="font-family:ui-monospace,Menlo,monospace;font-size:12.5px"></textarea>
+      <input type="file" id="j-fichier" accept=".json,application/json" style="margin:8px 0">
+      <div class="erreur" id="j-erreur"></div>
+      <div class="alertebox" id="j-alertes"></div>
+      <div class="okbox" id="j-ok"></div>
+      <button class="btn btn-jaune" id="btn-importer" type="button">⚡ Appliquer la résolution</button>
+      <p class="note">Voir <b>exemple-resolution.json</b> (livré avec l'appli) pour un tour complet : combat, montée de niveau, capture et récompense nominative.</p>
+    </div>
+  </section>
+
+  <!-- ÉQUIPE -->
+  <section class="vue" id="vue-equipe">
+    <div class="carte">
+      <h2>⚔️ MON ÉQUIPE</h2>
+      <div id="liste-equipe"></div>
+      <p class="note" id="equipe-vide">Aucun Pokémon pour l'instant : les captures arrivent par les résolutions du MJ.</p>
+      <p class="note">PV max de référence (Bible) : <b>20 + 2 × niveau + ⌊PV de base ÷ 10⌋</b> — mais quand une résolution fournit les PV, ce sont eux qui font foi.</p>
+    </div>
+  </section>
+
+  <!-- JOURNAL -->
+  <section class="vue" id="vue-journal">
+    <div class="carte">
+      <h2>📜 JOURNAL DE CAMPAGNE</h2>
+      <div id="liste-journal"></div>
+      <p class="note" id="journal-vide">Le journal est vide : le premier tour résolu y apparaîtra.</p>
+    </div>
+  </section>
+
+  <!-- DEX -->
+  <section class="vue" id="vue-dex">
+    <div class="carte">
+      <h2>📕 POKÉDEX — GÉNÉRATION 1</h2>
+      <p id="dex-compteur" style="font-weight:800"></p>
+      <div class="barre-pv" style="height:16px"><i id="dex-barre" style="width:0%"></i></div>
+      <p class="note">Bonus de complétion (par génération) : <b>50 %</b> du Dex → 1 objet legacy supplémentaire à l'héritage · <b>100 %</b> → 1 objet legacy supplémentaire de plus.</p>
+      <div class="dex-grille" id="dex-grille"></div>
+      <p class="note" id="dex-attente">Chargement des données Pokédex…</p>
+    </div>
+  </section>
+
+  <!-- SAC -->
+  <section class="vue" id="vue-sac">
+    <div class="carte">
+      <h2>🎒 SAC</h2>
+      <p style="font-weight:800;font-size:19px">💰 <span id="sac-argent">₽0</span></p>
+      <div id="liste-objets"></div>
+      <p class="note" id="sac-vide">Le sac est vide.</p>
+      <p class="note">Les objets marqués ★ <b>legacy</b> sont invendables et suivent le dresseur d'une saison à l'autre.</p>
+    </div>
+  </section>
+
+  <!-- PASSEPORT -->
+  <section class="vue" id="vue-passeport">
+    <div class="carte">
+      <h2>🛂 PASSEPORT DU DRESSEUR</h2>
+      <div id="passeport-infos"></div>
+      <h3>🏅 Médaillons de Kanto (effets déclarés dès la création)</h3>
+      <div id="liste-medaillons"></div>
+    </div>
+  </section>
+
+  <!-- HÉRITAGE -->
+  <section class="vue" id="vue-heritage">
+    <div class="carte">
+      <h2>🌅 HÉRITAGE D'ENTRE-SAISON</h2>
+      <div id="heritage-corps"></div>
+    </div>
+  </section>
+</div>
+
+<!-- COMBAT plein écran -->
+<div id="vue-combat" role="dialog" aria-label="Combat">
+  <div class="scene lieu-plaine" id="cb-scene">
+    <div class="ciel"></div>
+    <div class="plateau adv"></div><div class="plateau jou"></div>
+    <div class="boite-pv adv"><span class="bniv" id="cb-adv-niv"></span><span class="bnom" id="cb-adv-nom">—</span><span class="statut-ic" id="cb-adv-statut"></span>
+      <div class="barre-pv"><i id="cb-adv-barre" style="width:100%"></i></div>
+      <div style="font-size:12.5px;font-weight:700" id="cb-adv-pv"></div></div>
+    <div class="coins adv" id="cb-adv-coins"></div>
+    <img class="sprite adv" id="cb-adv-img" alt="Pokémon adverse">
+    <img class="sprite jou" id="cb-jou-img" alt="Ton Pokémon">
+    <div class="coins jou" id="cb-jou-coins"></div>
+    <div class="boite-pv jou"><span class="bniv" id="cb-jou-niv"></span><span class="bnom" id="cb-jou-nom">—</span><span class="statut-ic" id="cb-jou-statut"></span>
+      <div class="barre-pv"><i id="cb-jou-barre" style="width:100%"></i></div>
+      <div style="font-size:12.5px;font-weight:700" id="cb-jou-pv"></div></div>
+  </div>
+  <div id="combat-bas">
+    <div id="combat-log">Le combat commence…</div>
+    <button class="btn btn-rouge" id="btn-suite" type="button">Suite ▶</button>
+    <button class="btn btn-fantome" id="btn-auto" type="button">⏩ Lecture auto : OFF</button>
+    <button class="btn btn-fantome" id="btn-quitter-combat" type="button" style="display:none">Retour au jeu</button>
+  </div>
+</div>
+
+<!-- BADGE plein écran -->
+<div id="vue-badge">
+  <div>
+    <div class="medaille" id="badge-icone">🏅</div>
+    <h2 id="badge-titre">BADGE OBTENU !</h2>
+    <p id="badge-effet"></p>
+    <button class="btn btn-jaune" id="btn-badge-ok" type="button" style="max-width:320px;margin:16px auto 0">Continuer</button>
+  </div>
+</div>
+
+<nav id="barre">
+  <button data-vue="accueil" type="button"><span class="ic">🏠</span>Accueil</button>
+  <button data-vue="saisons" type="button"><span class="ic">🗓️</span>Saisons</button>
+  <button data-vue="jouer" type="button"><span class="ic">🎲</span>Jouer</button>
+  <button data-vue="equipe" type="button"><span class="ic">⚔️</span>Équipe</button>
+  <button data-vue="journal" type="button"><span class="ic">📜</span>Journal</button>
+  <button data-vue="dex" type="button"><span class="ic">📕</span>Dex</button>
+  <button data-vue="sac" type="button"><span class="ic">🎒</span>Sac</button>
+  <button data-vue="passeport" type="button"><span class="ic">🛂</span>Passeport</button>
+  <button data-vue="heritage" type="button"><span class="ic">🌅</span>Héritage</button>
+</nav>
+
+<script>
+"use strict";
+/* ============================================================
+   MONDES & SAISONS v1 — appli statique, mode B+ hybride + SOLO.
+   Les résolutions JSON importées font foi pour tout l'état.
+   Règle d'or (§5b) : aucune donnée inventée côté affichage —
+   un champ absent dans la résolution => l'effet ne joue pas.
+   Formule PV max de référence (Bible, base déterministe v1) :
+     PV max = 20 + 2 × niveau + ⌊stat PV de base ÷ 10⌋
+   …mais les PV fournis par une résolution priment toujours.
+   ============================================================ */
+
+/* ---------- Constantes du design (verrouillées) ---------- */
+const SAISONS = [
+  {n:1, region:"Kanto",  gens:"Gén 1",        dex:151,  histoire:"Le neuvième badge",        antagonistes:"les Héritiers",            mecanique:null},
+  {n:2, region:"Johto",  gens:"Gén 1 + 2",    dex:251,  histoire:"Les cloches muettes",      antagonistes:"le Cercle des Cloches",    mecanique:null},
+  {n:3, region:"Hoenn",  gens:"Gén 1 → 3",    dex:386,  histoire:"Deux mers, une terre",     antagonistes:"la Double Marée",          mecanique:null},
+  {n:4, region:"Sinnoh", gens:"Gén 1 → 4",    dex:493,  histoire:"Ce que la montagne garde", antagonistes:"les Veilleurs du Couronné",mecanique:null},
+  {n:5, region:"Unys",   gens:"Gén 1 → 5",    dex:649,  histoire:"Vérité ou idéal",          antagonistes:"les Chevaliers de l'Idéal",mecanique:null},
+  {n:6, region:"Kalos",  gens:"Gén 1 → 6",    dex:721,  histoire:"L'éclat volé",             antagonistes:"le Cercle du Miroir",      mecanique:"Méga-Évolution"},
+  {n:7, region:"Alola",  gens:"Gén 1 → 7",    dex:809,  histoire:"Les îles qui se taisent",  antagonistes:"les Enfants du Large",     mecanique:"Capacités Z", particularite:"8 épreuves au lieu d'arènes"},
+  {n:8, region:"Galar",  gens:"Gén 1 → 8",    dex:905,  histoire:"La tribune d'or",           antagonistes:"la Tribune d'Or",          mecanique:"Dynamax"},
+  {n:9, region:"Paldea", gens:"Gén 1 → 9",    dex:1025, histoire:"Le trésor d'en bas",        antagonistes:"les Pionniers du Cratère", mecanique:"Téracristal"},
+  {n:10,region:"Tournoi des Champions", gens:"Toutes générations", dex:null, histoire:"Finale — lieu neutre", antagonistes:"le Rival, avec sa meilleure équipe héritée", mecanique:"Médaillons actifs · équipes du Parc Héritage"}
+];
+/* Badges de Kanto + effets passifs FIXES, déclarés dès la création (design §2). */
+const BADGES_KANTO = [
+  {nom:"Roche",     icone:"🪨", champion:"Pierre (Argenta)",   effet:"+1 aux jets liés au terrain rocheux et aux grottes."},
+  {nom:"Cascade",   icone:"💧", champion:"Ondine (Azuria)",    effet:"+1 aux jets liés à l'eau, à la nage et à la pêche."},
+  {nom:"Foudre",    icone:"⚡", champion:"Major Bob (Carmin sur Mer)", effet:"+1 aux jets de réflexes et de vitesse pure."},
+  {nom:"Arc-en-ciel",icone:"🌈", champion:"Erika (Céladopole)", effet:"+1 aux jets liés aux plantes, aux baies et aux parfums."},
+  {nom:"Âme",       icone:"☠️", champion:"Koga (Parmanie)",    effet:"+1 aux jets de discrétion et de résistance aux poisons."},
+  {nom:"Marais",    icone:"🔮", champion:"Morgane (Safrania)", effet:"+1 aux jets de perception et d'intuition."},
+  {nom:"Volcan",    icone:"🌋", champion:"Auguste (Cramois'Île)", effet:"+1 aux jets liés au feu, à la chaleur et à l'endurance."},
+  {nom:"Terre",     icone:"🌍", champion:"Giovanni (Jadielle)", effet:"+1 aux jets liés au sol, aux fondations et à la force brute."}
+];
+const STATUT_ICONES = {sommeil:"💤", poison:"☠️", paralysie:"⚡", brulure:"🔥", brûlure:"🔥", confusion:"💫", gel:"❄️"};
+const COULEURS_TYPES = {"Normal":"#a8a77a","Feu":"#ee8130","Eau":"#6390f0","Électrik":"#f7d02c","Electrik":"#f7d02c","Plante":"#7ac74c","Glace":"#96d9d6","Combat":"#c22e28","Poison":"#a33ea1","Sol":"#e2bf65","Vol":"#a98ff3","Psy":"#f95587","Insecte":"#a6b91a","Roche":"#b6a136","Spectre":"#735797","Dragon":"#6f35fc","Ténèbres":"#705746","Acier":"#b7b7ce","Fée":"#d685ad"};
+
+/* ---------- URLs PokeAPI (patterns Mondes & Codes) ---------- */
+const urlArtwork = id => "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/" + id + ".png";
+const urlSprite = (id, shiny, dos) => "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/" + (dos ? "back/" : "") + (shiny ? "shiny/" : "") + id + ".png";
+
+/* ---------- Données externes (data/, schéma contractuel) ---------- */
+let POKEDEX = [];           // [{dex_id, nom_fr, nom_en, types, stats, learnset, evolution}]
+let ATTAQUES = {};          // {slug:{nom_fr, type, categorie, puissance, precision, priorite}}
+const especeParId = id => POKEDEX.find(p => p.dex_id === id) || null;
+function nomEspece(id){ const e = especeParId(id); return e ? e.nom_fr : ("Pokémon n°" + id); }
+function pvMaxReference(id, niveau){ const e = especeParId(id); const base = e && e.stats ? e.stats.pv : 45; return 20 + 2 * niveau + Math.floor(base / 10); }
+async function chargerDonnees(){
+  try { const r = await fetch("data/pokemon-gen1.json"); if (r.ok) POKEDEX = await r.json(); } catch(e){}
+  try { const r = await fetch("data/attaques.json"); if (r.ok) ATTAQUES = await r.json(); } catch(e){}
+  rendreDex();
+}
+
+/* ---------- Sons synthétisés WebAudio ---------- */
+let sonActif = true, ctxAudio = null;
+function bip(freq, duree, type, delai, vol){
+  if (!sonActif) return;
+  try{
+    ctxAudio = ctxAudio || new (window.AudioContext || window.webkitAudioContext)();
+    const t = ctxAudio.currentTime + (delai || 0);
+    const o = ctxAudio.createOscillator(), g = ctxAudio.createGain();
+    o.type = type || "square"; o.frequency.setValueAtTime(freq, t);
+    g.gain.setValueAtTime(vol || .12, t); g.gain.exponentialRampToValueAtTime(.001, t + duree);
+    o.connect(g); g.connect(ctxAudio.destination); o.start(t); o.stop(t + duree);
+  }catch(e){}
+}
+const SONS = {
+  de(){ bip(660,.07,"square",0); bip(880,.07,"square",.09); bip(520,.09,"square",.18); },
+  touche(fort){ bip(fort?180:240,.16,"sawtooth",0,.16); bip(90,.2,"triangle",.02,.14); },
+  ko(){ [523,440,349,262].forEach((f,i)=>bip(f,.16,"triangle",i*.14,.14)); },
+  envoi(){ bip(392,.09,"square",0); bip(587,.09,"square",.09); bip(784,.14,"square",.18); },
+  badge(){ [523,659,784,1047,784,1047].forEach((f,i)=>bip(f,.18,"square",i*.13,.13)); },
+  statut(){ bip(300,.12,"sine",0,.14); bip(210,.18,"sine",.1,.14); }
+};
+
+/* ---------- État & persistance (localStorage, clé par monde) ---------- */
+const CLE_INDEX = "mondes-saisons-mondes";
+const cleMonde = id => "mondes-saisons-monde-" + id;
+let monde = null; // monde actif
+function indexMondes(){ try { return JSON.parse(localStorage.getItem(CLE_INDEX) || "[]"); } catch(e){ return []; } }
+function sauverIndex(l){ localStorage.setItem(CLE_INDEX, JSON.stringify(l)); }
+function sauver(){ if (monde) localStorage.setItem(cleMonde(monde.id), JSON.stringify(monde)); }
+function chargerMonde(id){ try { return JSON.parse(localStorage.getItem(cleMonde(id)) || "null"); } catch(e){ return null; } }
+function nouvelEtat(dresseur, nomMonde, ton){
+  return {
+    id: "m" + Date.now().toString(36), dresseur, nom: nomMonde, ton,
+    saison: 1, region: "Kanto", tour: 1, jour: 1, minutes: 8 * 60,
+    argent: 3000, badges: [], titres: [], saisonTerminee: false,
+    etatTour: "attente_annonce", annonceEnCours: "",
+    horlogeAffichage: null, idsAppliques: [],
+    equipe: [], objets: [], journal: [], dexVus: [], dexCaptures: [],
+    parcHeritage: []
+  };
+}
+function horlogeAffichage(m){
+  if (!m) return "Jour 1 — 08:00";
+  if (m.horlogeAffichage) return m.horlogeAffichage;   // affichage fourni par une résolution : il prime partout
+  const h = String(Math.floor(m.minutes / 60) % 24).padStart(2,"0"), mi = String(m.minutes % 60).padStart(2,"0");
+  return "Jour " + m.jour + " — " + h + ":" + mi;
+}
+const fmtArgent = n => "₽" + Math.round(n).toLocaleString("fr-FR");
+
+/* ---------- Navigation ---------- */
+const $ = s => document.querySelector(s);
+function montrerVue(nom){
+  document.querySelectorAll(".vue").forEach(v => v.classList.remove("on"));
+  const el = $("#vue-" + nom); if (el) el.classList.add("on");
+  document.querySelectorAll("nav#barre button").forEach(b => b.classList.toggle("actif", b.dataset.vue === nom));
+  window.scrollTo(0,0);
+}
+document.querySelectorAll("nav#barre button").forEach(b => b.addEventListener("click", () => { montrerVue(b.dataset.vue); toutRendre(); }));
+
+/* ---------- Rendu global ---------- */
+function toutRendre(){
+  rendreAccueil(); rendreHaut(); rendreSaisons(); rendreJouer();
+  rendreEquipe(); rendreJournal(); rendreDex(); rendreSac(); rendrePasseport(); rendreHeritage();
+}
+function rendreHaut(){
+  const on = !!monde;
+  $("#haut").classList.toggle("on", on);
+  $("#barre").classList.toggle("on", on);
+  if (!on) return;
+  document.body.classList.toggle("ton-sombre", monde.ton === "sombre");
+  $("#haut-monde").textContent = "🌍 " + monde.nom + " · " + monde.dresseur;
+  $("#haut-horloge").textContent = horlogeAffichage(monde);
+  $("#haut-argent").textContent = fmtArgent(monde.argent);
+  $("#haut-badges").textContent = "Badges " + monde.badges.length + "/8";
+}
+function rendreAccueil(){
+  const l = indexMondes(), cont = $("#liste-mondes");
+  cont.innerHTML = "";
+  $("#aucun-monde").style.display = l.length ? "none" : "block";
+  l.forEach(en => {
+    const m = chargerMonde(en.id); if (!m) return;
+    const div = document.createElement("div"); div.className = "monde-ligne";
+    div.innerHTML = "<div class='infos'><b>" + ech(m.nom) + "</b><br><span class='note'>Dresseur : " + ech(m.dresseur) + " · Saison " + m.saison + " (" + ech(m.region) + ") · Tour " + m.tour + " · " + horlogeAffichage(m) + " · Badges " + m.badges.length + "/8 · Ton " + (m.ton === "sombre" ? "Sombre" : "Léger") + "</span></div>";
+    const b = document.createElement("button"); b.className = "btn btn-petit btn-jaune"; b.type = "button"; b.textContent = "▶ Ouvrir";
+    b.addEventListener("click", () => { monde = m; sauver(); toutRendre(); montrerVue("jouer"); });
+    div.appendChild(b); cont.appendChild(div);
+  });
+}
+function rendreSaisons(){
+  const cont = $("#liste-saisons"); cont.innerHTML = "";
+  SAISONS.forEach(s => {
+    const active = monde && s.n === monde.saison;
+    const debloquee = monde && s.n <= monde.saison;
+    const div = document.createElement("div");
+    div.className = "saison" + (debloquee ? "" : " verrouillee");
+    let meta = s.region + " · " + s.gens + (s.dex ? " · Dex cumulé " + s.dex : "") + "<br>« " + s.histoire + " » — antagonistes : " + s.antagonistes;
+    if (s.mecanique) meta += "<br>⚙️ Mécanique signature : <b>" + s.mecanique + "</b> — s'active au moment venu.";
+    if (s.particularite) meta += "<br>🏝️ " + s.particularite + ".";
+    div.innerHTML = "<div class='num'>" + (s.n === 10 ? "🏆" : "S" + s.n) + "</div><div class='infos'><div class='titre'>" + ech(s.region) + (active ? " · saison en cours" : "") + "</div><div class='meta'>" + meta + "</div></div>" +
+      (debloquee ? "<span class='pastille ok'>Ouverte</span>" : "<span class='cadenas' title='Verrouillée'>🔒</span>");
+    cont.appendChild(div);
+  });
+}
+function rendreJouer(){
+  if (!monde) return;
+  $("#j-tour").textContent = monde.tour;
+  const e = $("#j-etat");
+  const libelles = {attente_annonce:"EN ATTENTE D'ANNONCE", resolution_en_cours:"⏳ RÉSOLUTION EN COURS", resolu:"✔ TOUR RÉSOLU"};
+  e.textContent = libelles[monde.etatTour] || monde.etatTour;
+  e.className = "etat-tour" + (monde.etatTour === "resolution_en_cours" ? " resolution" : monde.etatTour === "resolu" ? " resolu" : "");
+  $("#j-annonce").value = monde.annonceEnCours || "";
+}
+function rendreEquipe(){
+  const cont = $("#liste-equipe"); cont.innerHTML = "";
+  if (!monde) return;
+  $("#equipe-vide").style.display = monde.equipe.length ? "none" : "block";
+  monde.equipe.forEach(f => cont.appendChild(carteFiche(f)));
+}
+function carteFiche(f){
+  const esp = especeParId(f.espece);
+  const div = document.createElement("div"); div.className = "fiche";
+  const pct = f.pv_max > 0 ? Math.max(0, Math.min(100, f.pv_actuels / f.pv_max * 100)) : 0;
+  const classeBarre = pct <= 25 ? "bas" : pct <= 50 ? "moy" : "";
+  let html = "<img class='art' src='" + urlArtwork(f.espece) + "' alt='" + ech(nomEspece(f.espece)) + "'>";
+  html += "<div class='corps'><div class='nom'>" + ech(f.surnom || nomEspece(f.espece)) + (f.shiny ? " <span title='Chromatique'>★</span>" : "") +
+    (f.statut && STATUT_ICONES[f.statut] ? " <span title='" + ech(f.statut) + "'>" + STATUT_ICONES[f.statut] + "</span>" : "") + "</div>";
+  html += "<div class='esp'>" + ech(nomEspece(f.espece)) + " · Niv. " + f.niveau + (f.caractere ? " · Caractère : " + ech(f.caractere) : "") + "</div>";
+  if (esp && esp.types) html += "<div style='margin:4px 0'>" + esp.types.map(t => "<span class='type-pill' style='background:" + (COULEURS_TYPES[t] || "#888") + "'>" + ech(t) + "</span>").join("") + "</div>";
+  html += "<div class='barre-pv'><i class='" + classeBarre + "' style='width:" + pct + "%'></i></div>";
+  html += "<div style='font-weight:700;font-size:13.5px'>PV " + f.pv_actuels + " / " + f.pv_max + (f.statut ? " · Statut : " + ech(f.statut) : "") + "</div>";
+  const atks = attaquesDeLaFiche(f);
+  if (atks.length) html += "<div style='margin-top:5px'>" + atks.map(a => "<span class='atk'" + (a.signature ? " title='Attaque signature'" : "") + ">" + ech(a.nom) + (a.signature ? " ★ signature" : "") + "</span>").join("") + "</div>";
+  html += "</div>";
+  div.innerHTML = html;
+  return div;
+}
+/* Attaques connues : learnset filtré au niveau (+ signature éventuelle conservée). */
+function attaquesDeLaFiche(f){
+  const esp = especeParId(f.espece); if (!esp || !esp.learnset) return (f.signature ? [{nom: nomAttaque(f.signature), signature:true}] : []);
+  const slugs = esp.learnset.filter(l => l.niveau <= f.niveau).map(l => l.attaque);
+  const uniques = [...new Set(slugs)].slice(-4);
+  const res = uniques.map(s => ({nom: nomAttaque(s), signature: s === f.signature}));
+  if (f.signature && !uniques.includes(f.signature)) res.push({nom: nomAttaque(f.signature), signature:true});
+  return res;
+}
+function nomAttaque(slug){ const a = ATTAQUES[slug]; return a ? a.nom_fr : slug; }
+function rendreJournal(){
+  const cont = $("#liste-journal"); cont.innerHTML = "";
+  if (!monde) return;
+  $("#journal-vide").style.display = monde.journal.length ? "none" : "block";
+  [...monde.journal].reverse().forEach(en => {
+    const div = document.createElement("div"); div.className = "entree";
+    let html = "<div class='tete'>Tour " + en.tour + " · " + ech(en.horloge || "") + "</div><div>" + ech(en.narration || "") + "</div>";
+    if (en.recompenses && en.recompenses.length)
+      html += "<div style='margin-top:7px'>" + en.recompenses.map(r => "<span class='pastille ok'>🎁 " + ech(r.beneficiaire || "") + " : " + ech(r.detail || "") + "</span>").join("") + "</div>";
+    if (en.effetsNonAppliques && en.effetsNonAppliques.length)
+      html += "<div style='margin-top:7px'>" + en.effetsNonAppliques.map(x => "<span class='pastille' style='border-color:var(--mid);background:#fff3d6'>⚠️ Non appliqué : " + ech(x) + "</span>").join("") + "</div>";
+    if (en.details)
+      html += "<details><summary>🎲 Détails des calculs</summary><div class='des-bloc'>" + ech(en.details) + "</div></details>";
+    div.innerHTML = html; cont.appendChild(div);
+  });
+}
+function rendreDex(){
+  const grille = $("#dex-grille"); if (!grille) return;
+  grille.innerHTML = "";
+  const attente = $("#dex-attente");
+  if (!POKEDEX.length){ if (attente) attente.textContent = "Données Pokédex non chargées (data/pokemon-gen1.json absent ou vide) : la grille apparaîtra dès que le fichier est servi."; return; }
+  if (attente) attente.style.display = "none";
+  let vus = 0, cap = 0;
+  POKEDEX.forEach(p => {
+    const vu = monde && monde.dexVus.includes(p.dex_id);
+    const capture = monde && monde.dexCaptures.includes(p.dex_id);
+    if (vu) vus++; if (capture) cap++;
+    const d = document.createElement("div");
+    d.className = "dex-case" + (capture ? " capture" : vu ? "" : " nonvu");
+    d.innerHTML = "<img loading='lazy' src='" + urlArtwork(p.dex_id) + "' alt=''><div class='dnum'>N°" + String(p.dex_id).padStart(3,"0") + "</div><div class='dn'>" + (vu ? ech(p.nom_fr) : "???") + (capture ? " ✔" : "") + "</div>";
+    grille.appendChild(d);
+  });
+  const total = POKEDEX.length, pct = total ? Math.round(cap / total * 100) : 0;
+  $("#dex-compteur").textContent = "Vus : " + vus + " / " + total + " · Capturés : " + cap + " / " + total + " (" + pct + " %)";
+  $("#dex-barre").style.width = pct + "%";
+  $("#dex-barre").className = pct >= 100 ? "" : pct >= 50 ? "moy" : "";
+}
+function rendreSac(){
+  if (!monde) return;
+  $("#sac-argent").textContent = fmtArgent(monde.argent);
+  const cont = $("#liste-objets"); cont.innerHTML = "";
+  $("#sac-vide").style.display = monde.objets.length ? "none" : "block";
+  monde.objets.forEach(o => {
+    const d = document.createElement("div"); d.className = "objet-ligne";
+    d.innerHTML = "<span>" + ech(o.nom) + (o.legacy ? " <span class='pastille ok'>★ legacy · invendable</span>" : "") + "</span><span>× " + o.quantite + "</span>";
+    cont.appendChild(d);
+  });
+}
+function rendrePasseport(){
+  if (!monde) return;
+  $("#passeport-infos").innerHTML =
+    "<p style='font-size:18px;margin:4px 0'><b>" + ech(monde.dresseur) + "</b> · monde « " + ech(monde.nom) + " »</p>" +
+    "<p class='note' style='color:var(--txt)'>Saison " + monde.saison + " — " + ech(monde.region) + " · Ton " + (monde.ton === "sombre" ? "Sombre" : "Léger") + " · " + horlogeAffichage(monde) + " · " + fmtArgent(monde.argent) + "</p>" +
+    "<p>" + (monde.titres.length ? monde.titres.map(t => "<span class='pastille ok'>👑 " + ech(t) + "</span>").join("") : "<span class='note'>Aucun titre de saison pour l'instant — terminer une saison en décerne un (ex. « Champion de Kanto »).</span>") + "</p>";
+  const cont = $("#liste-medaillons"); cont.innerHTML = "";
+  BADGES_KANTO.forEach(b => {
+    const gagne = monde.badges.includes(b.nom);
+    const d = document.createElement("div"); d.className = "medaille-ligne";
+    d.innerHTML = "<div class='mi" + (gagne ? "" : " vide") + "'>" + b.icone + "</div><div><b>Badge " + b.nom + "</b> — " + ech(b.champion) + (gagne ? " <span class='pastille ok'>Obtenu ✔</span>" : " <span class='pastille attente'>À gagner</span>") + "<br><span class='note'>Effet passif (médaillon d'héritage) : " + ech(b.effet) + "</span></div>";
+    cont.appendChild(d);
+  });
+}
+function rendreHeritage(){
+  const cont = $("#heritage-corps"); if (!monde) { cont.innerHTML = ""; return; }
+  if (!monde.saisonTerminee){
+    cont.innerHTML = "<p style='font-size:34px;text-align:center;margin:6px'>🔒</p>" +
+      "<p><b>L'héritage est verrouillé</b> : il s'ouvrira quand la saison " + monde.saison + " sera terminée (8 badges + arc « " + ech((SAISONS[monde.saison-1]||{}).histoire || "") + " » bouclé). Les règles sont connues dès maintenant :</p>" +
+      "<ul style='line-height:1.65;font-weight:600'>" +
+      "<li><b>3 Pokémon transmis</b>, au niveau réduit : niv. d'arrivée = 5 + ⌊(niv. final − 5) ÷ 5⌋ (ex. 30 → 10, 50 → 14, 80 → 20). Surnom, caractère et shiny conservés ; learnset recalculé + <b>1 attaque signature</b> gardée.</li>" +
+      "<li><b>Argent</b> : 30 % du solde final, plafonné à ₽3 000 (les objets non legacy sont d'abord vendus à 50 %).</li>" +
+      "<li><b>2 objets legacy</b> choisis (★ invendables) suivent le dresseur ; bonus Dex : +1 objet legacy à 50 % et +1 à 100 % de complétion de la génération.</li>" +
+      "<li>Les autres Pokémon partent au <b>Parc Héritage</b> : visibles, inutilisables pendant les saisons, de retour pour le Tournoi des Champions.</li>" +
+      "<li>Chaque badge devient un <b>médaillon</b> permanent (effets affichés au Passeport). L'héritage est <b>synchronisé</b> : la saison suivante ne démarre que lorsque chaque joueur a validé le sien.</li></ul>";
+    return;
+  }
+  cont.innerHTML = "<p><b>Saison terminée !</b> L'écran de choix d'héritage complet (parade des 3 Pokémon transmis, médaillons qui s'allument) arrive dans une prochaine version ; les règles chiffrées ci-dessus s'appliqueront telles quelles.</p>";
+}
+function ech(s){ return String(s == null ? "" : s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+
+/* ---------- Création de monde ---------- */
+$("#btn-nouveau").addEventListener("click", () => montrerVue("creation"));
+$("#btn-retour-accueil").addEventListener("click", () => montrerVue("accueil"));
+$("#btn-creer").addEventListener("click", () => {
+  const dresseur = $("#cr-dresseur").value.trim(), nom = $("#cr-monde").value.trim(), ton = $("#cr-ton").value;
+  const err = $("#cr-erreur");
+  if (!dresseur || !nom){ err.textContent = "Il faut un nom de dresseur ET un nom de monde."; err.style.display = "block"; return; }
+  err.style.display = "none";
+  monde = nouvelEtat(dresseur, nom, ton);
+  const starterId = parseInt($("#cr-starter").value, 10) || 1;
+  const starterSurnom = $("#cr-starter-surnom").value.trim() || null;
+  const starterPvMax = pvMaxReference(starterId, 5);
+  monde.equipe.push({ id: starterSurnom || nomEspece(starterId), espece: starterId, surnom: starterSurnom,
+    niveau: 5, pv_max: starterPvMax, pv_actuels: starterPvMax, shiny: false, caractere: null, statut: null, signature: null });
+  if (!monde.dexVus.includes(starterId)) monde.dexVus.push(starterId);
+  if (!monde.dexCaptures.includes(starterId)) monde.dexCaptures.push(starterId);
+  const idx = indexMondes(); idx.push({id: monde.id, nom: monde.nom}); sauverIndex(idx);
+  sauver(); toutRendre(); montrerVue("jouer");
+});
+
+/* ---------- Tour : annonce ---------- */
+$("#btn-envoyer").addEventListener("click", () => {
+  if (!monde) return;
+  const txt = $("#j-annonce").value.trim();
+  if (!txt) return;
+  monde.annonceEnCours = txt;
+  monde.etatTour = "resolution_en_cours";   // attente_annonce -> resolution_en_cours
+  sauver(); rendreJouer(); rendreHaut();
+});
+
+/* ---------- Import de résolution (contrat) ---------- */
+$("#j-fichier").addEventListener("change", ev => {
+  const f = ev.target.files[0]; if (!f) return;
+  const rd = new FileReader();
+  rd.onload = () => { $("#j-import").value = String(rd.result || ""); };
+  rd.readAsText(f);
+});
+$("#btn-importer").addEventListener("click", () => {
+  const err = $("#j-erreur"), ok = $("#j-ok"), al = $("#j-alertes");
+  err.style.display = "none"; ok.style.display = "none";
+  if (!monde){ err.textContent = "Ouvre d'abord un monde."; err.style.display = "block"; return; }
+  let res;
+  try { res = JSON.parse($("#j-import").value); }
+  catch(e){ err.textContent = "JSON illisible : " + e.message; err.style.display = "block"; return; }
+  let recap;
+  try { recap = appliquerResolution(res); }
+  catch(e){ err.textContent = "Résolution refusée : " + e.message; err.style.display = "block"; return; }
+  /* Zone d'alertes durable : les effets NON appliqués restent affichés ici. */
+  if (recap.nonAppliques.length){
+    al.innerHTML = "<b>⚠️ Effets NON appliqués (" + recap.nonAppliques.length + ") :</b><br>" + recap.nonAppliques.map(x => "• " + ech(x)).join("<br>");
+    al.style.display = "block";
+  } else { al.style.display = "none"; al.innerHTML = ""; }
+  ok.innerHTML = "✔ Résolution du tour " + res.tour + " appliquée — le tour suivant (" + monde.tour + ") est en attente d'annonce." +
+    "<br><b>Appliqué :</b> " + (recap.appliques.length ? recap.appliques.map(ech).join(" · ") : "aucun effet d'état") +
+    "<br><b>Non appliqué :</b> " + (recap.nonAppliques.length ? recap.nonAppliques.map(ech).join(" · ") : "rien — tous les effets ont trouvé leur cible");
+  ok.style.display = "block";
+});
+
+function appliquerResolution(res){
+  if (!res || res.type !== "resolution") throw new Error("champ \"type\":\"resolution\" manquant");
+  if (typeof res.tour !== "number") throw new Error("champ \"tour\" (nombre) manquant");
+  if (!res.narration) throw new Error("champ \"narration\" manquant");
+  if (!Array.isArray(monde.idsAppliques)) monde.idsAppliques = [];
+  /* (6) Import gaté par l'état : une annonce doit d'abord être déposée. */
+  if (monde.etatTour !== "resolution_en_cours")
+    throw new Error("import impossible : le tour " + monde.tour + " est en état \"" + monde.etatTour + "\" — dépose d'abord une annonce (bouton « Envoyer l'annonce ») pour passer en résolution en cours.");
+  /* (2) Idempotence par id optionnel. */
+  if (res.id && monde.idsAppliques.includes(res.id))
+    throw new Error("résolution déjà appliquée : l'id \"" + res.id + "\" figure déjà dans l'historique des ids appliqués de ce monde — import refusé (aucun effet rejoué).");
+  /* (2)+(3a) Idempotence et cohérence par le n° de tour. */
+  if (res.tour !== monde.tour)
+    throw new Error("tour incohérent : tour attendu " + monde.tour + ", tour reçu " + res.tour + " — une résolution pour un tour déjà résolu ou futur est rejetée.");
+  const appliques = [], nonAppliques = [];
+  /* Horloge : durée réelle de la scène, jamais inventée. L'affichage fourni prime partout. */
+  if (res.horloge && typeof res.horloge.duree_minutes === "number"){
+    monde.minutes += res.horloge.duree_minutes;
+    while (monde.minutes >= 24 * 60){ monde.minutes -= 24 * 60; monde.jour += 1; }
+  }
+  if (res.horloge && res.horloge.affichage) monde.horlogeAffichage = res.horloge.affichage;
+  const eff = res.effets || {};
+  /* Captures d'abord : les fiches créées peuvent recevoir PV/niveaux ensuite. */
+  (eff.captures || []).forEach(c => {
+    const pvMax = (typeof c.pv_max === "number" ? c.pv_max : pvMaxReference(c.espece, c.niveau)); // pv_max fourni respecté
+    monde.equipe.push({ id: c.surnom || nomEspece(c.espece), espece: c.espece, surnom: c.surnom || null,
+      niveau: c.niveau, pv_max: pvMax, pv_actuels: (typeof c.pv_actuels === "number" ? c.pv_actuels : pvMax),
+      shiny: !!c.shiny, caractere: c.caractere || null, statut: null, signature: null });
+    if (!monde.dexCaptures.includes(c.espece)) monde.dexCaptures.push(c.espece);
+    if (!monde.dexVus.includes(c.espece)) monde.dexVus.push(c.espece);
+    appliques.push("capture " + (c.surnom || nomEspece(c.espece)) + " (niv. " + c.niveau + ", PV " + (typeof c.pv_actuels === "number" ? c.pv_actuels : pvMax) + "/" + pvMax + ")");
+  });
+  (eff.pv || []).forEach(p => {
+    const f = trouverFiche(p.fiche);
+    if (!f){ nonAppliques.push("pv de \"" + p.fiche + "\" : aucune fiche de ce nom dans l'équipe — effet ignoré, rien n'a été inventé"); return; }
+    if (typeof p.pv_actuels === "number"){ f.pv_actuels = Math.max(0, Math.min(f.pv_max, p.pv_actuels)); appliques.push("pv " + (f.surnom || nomEspece(f.espece)) + " → " + f.pv_actuels); }
+    else nonAppliques.push("pv de \"" + p.fiche + "\" : pv_actuels absent ou non numérique");
+  });
+  (eff.niveaux || []).forEach(n => {
+    const f = trouverFiche(n.fiche);
+    if (!f){ nonAppliques.push("niveau" + (n.nouvelle_attaque ? " et nouvelle_attaque \"" + n.nouvelle_attaque + "\"" : "") + " de \"" + n.fiche + "\" : aucune fiche de ce nom dans l'équipe — effet ignoré, rien n'a été inventé"); return; }
+    if (typeof n.niveau === "number" && n.niveau !== f.niveau){
+      f.pv_max += 2 * (n.niveau - f.niveau);              // Bible : +2 PV max / niveau
+      f.pv_actuels = Math.min(f.pv_max, f.pv_actuels + 2 * Math.max(0, n.niveau - f.niveau));
+      f.niveau = n.niveau;
+      appliques.push("niveau " + (f.surnom || nomEspece(f.espece)) + " → " + f.niveau);
+    }
+    if (n.nouvelle_attaque){ f.signature = n.nouvelle_attaque; appliques.push("attaque signature " + nomAttaque(n.nouvelle_attaque) + " pour " + (f.surnom || nomEspece(f.espece))); }
+    if (n.evolution && typeof n.evolution === "number"){ f.espece = n.evolution; appliques.push("évolution → " + nomEspece(n.evolution)); }
+  });
+  (eff.dex_vus || []).forEach(id => { if (!monde.dexVus.includes(id)) monde.dexVus.push(id); });
+  if ((eff.dex_vus || []).length) appliques.push("dex vus : " + (eff.dex_vus || []).join(", "));
+  if (typeof eff.argent_delta === "number"){ monde.argent = Math.max(0, monde.argent + eff.argent_delta); appliques.push("argent " + (eff.argent_delta >= 0 ? "+" : "") + eff.argent_delta + " ₽ → " + fmtArgent(monde.argent)); }
+  (eff.objets || []).forEach(o => {
+    const ex = monde.objets.find(x => x.nom === o.nom);
+    if (ex){ ex.quantite += o.delta; if (ex.quantite <= 0) monde.objets = monde.objets.filter(x => x !== ex); }
+    else if (o.delta > 0) monde.objets.push({nom: o.nom, quantite: o.delta, legacy: !!o.legacy});
+    appliques.push("objet " + o.nom + " " + (o.delta >= 0 ? "+" : "") + o.delta);
+  });
+  if (eff.badge) appliques.push("badge " + eff.badge);
+  /* Journal : narration + détails techniques + récompenses nominatives telles que déclarées. */
+  monde.journal.push({ tour: res.tour, horloge: horlogeAffichage(monde),
+    narration: res.narration, details: res.details_techniques || null, recompenses: eff.recompenses || [],
+    effetsNonAppliques: nonAppliques });
+  if (res.id) monde.idsAppliques.push(res.id);
+  /* (4) Machine d'état bouclée : resolu transitoire -> tour suivant en attente_annonce. */
+  monde.tour = res.tour + 1;
+  monde.etatTour = "attente_annonce";
+  monde.annonceEnCours = "";
+  sauver(); toutRendre(); montrerVue("journal");
+  /* Combat d'abord, badge ensuite (plein écran). */
+  const lancerBadge = () => { if (eff.badge) afficherBadge(eff.badge); };
+  if (res.combat && Array.isArray(res.combat.evenements) && res.combat.evenements.length) lancerCombat(res.combat, lancerBadge);
+  else lancerBadge();
+  return { appliques, nonAppliques };
+}
+function trouverFiche(ref){
+  if (!ref) return null;
+  return monde.equipe.find(f => f.surnom === ref || f.id === ref || nomEspece(f.espece) === ref) || null;
+}
+
+/* ---------- Écran Badge ---------- */
+function afficherBadge(nomBadge){
+  const b = BADGES_KANTO.find(x => x.nom === nomBadge) || {nom: nomBadge, icone:"🏅", effet:""};
+  if (monde && !monde.badges.includes(b.nom)){ monde.badges.push(b.nom); sauver(); rendreHaut(); rendrePasseport(); }
+  $("#badge-icone").textContent = b.icone;
+  $("#badge-titre").textContent = "BADGE " + b.nom.toUpperCase() + " OBTENU !";
+  $("#badge-effet").textContent = b.effet ? "Médaillon gagné — effet passif permanent : " + b.effet : "";
+  $("#vue-badge").classList.add("on");
+  SONS.badge();
+  const cont = $("#vue-badge");
+  for (let i = 0; i < 42; i++){
+    const c = document.createElement("div"); c.className = "confetti";
+    c.style.left = Math.random() * 100 + "vw";
+    c.style.background = ["#ffcb05","#e3352b","#1f7ac0","#2e9e4f","#f95587"][i % 5];
+    c.style.animationDuration = (1.6 + Math.random() * 1.8) + "s";
+    c.style.animationDelay = (Math.random() * .7) + "s";
+    cont.appendChild(c); setTimeout(() => c.remove(), 4200);
+  }
+}
+$("#btn-badge-ok").addEventListener("click", () => $("#vue-badge").classList.remove("on"));
+
+/* ---------- Combat plein écran (lecture pas à pas des événements) ---------- */
+let combat = null; // {data, idx, auto, pvJ, pvA, timer}
+function lancerCombat(data, apres){
+  combat = { data, idx: 0, auto: false, timer: null, apres: apres || null,
+    pvJ: data.joueur ? data.joueur.pv_max : 0, pvA: data.adversaire ? data.adversaire.pv_max : 0 };
+  const scene = $("#cb-scene");
+  scene.className = "scene lieu-" + ((data.lieu || "plaine").replace(/[^a-z-]/g,"") || "plaine");
+  if (!["plaine","grotte","foret","mer","arene","ville"].includes(data.lieu)) scene.className = "scene lieu-plaine";
+  /* Adversaire */
+  $("#cb-adv-nom").textContent = (data.adversaire.surnom || nomEspece(data.adversaire.espece)) + (data.adversaire.shiny ? " ★" : "");
+  $("#cb-adv-niv").textContent = "Niv. " + data.adversaire.niveau;
+  const imgA = $("#cb-adv-img");
+  imgA.src = urlSprite(data.adversaire.espece, !!data.adversaire.shiny, false);
+  imgA.className = "sprite adv pop";
+  /* Joueur */
+  $("#cb-jou-nom").textContent = (data.joueur.surnom || nomEspece(data.joueur.espece)) + (data.joueur.shiny ? " ★" : "");
+  $("#cb-jou-niv").textContent = "Niv. " + data.joueur.niveau;
+  const imgJ = $("#cb-jou-img");
+  imgJ.src = urlSprite(data.joueur.espece, !!data.joueur.shiny, true);
+  imgJ.className = "sprite jou pop";
+  $("#cb-adv-statut").textContent = ""; $("#cb-jou-statut").textContent = "";
+  majBarresCombat();
+  /* Coins Poké Balls : équipe du joueur (6 max) / 1 pour l'adversaire sauvage ou son équipe si fournie. */
+  $("#cb-jou-coins").innerHTML = (monde ? monde.equipe.slice(0,6) : []).map(f => "<div class='ball" + (f.pv_actuels <= 0 ? " ko" : "") + "'></div>").join("") || "<div class='ball'></div>";
+  $("#cb-adv-coins").innerHTML = "<div class='ball'></div>";
+  $("#btn-quitter-combat").style.display = "none";
+  $("#btn-suite").style.display = "block";
+  $("#combat-log").textContent = "Un " + nomEspece(data.adversaire.espece) + " sauvage apparaît ! … En avant, " + (data.joueur.surnom || nomEspece(data.joueur.espece)) + " !";
+  SONS.envoi();
+  $("#vue-combat").classList.add("on");
+}
+function majBarresCombat(){
+  if (!combat) return;
+  const d = combat.data;
+  const pA = d.adversaire.pv_max > 0 ? Math.max(0, combat.pvA / d.adversaire.pv_max * 100) : 0;
+  const pJ = d.joueur.pv_max > 0 ? Math.max(0, combat.pvJ / d.joueur.pv_max * 100) : 0;
+  const bA = $("#cb-adv-barre"), bJ = $("#cb-jou-barre");
+  bA.style.width = pA + "%"; bA.className = pA <= 25 ? "bas" : pA <= 50 ? "moy" : "";
+  bJ.style.width = pJ + "%"; bJ.className = pJ <= 25 ? "bas" : pJ <= 50 ? "moy" : "";
+  $("#cb-adv-pv").textContent = "PV " + Math.max(0, combat.pvA) + " / " + d.adversaire.pv_max;
+  $("#cb-jou-pv").textContent = "PV " + Math.max(0, combat.pvJ) + " / " + d.joueur.pv_max;
+}
+function logCombat(t){ $("#combat-log").textContent = t; }
+function etapeCombat(){
+  if (!combat) return;
+  const evs = combat.data.evenements;
+  if (combat.idx >= evs.length){ terminerCombat(); return; }
+  const ev = evs[combat.idx++];
+  const d = combat.data;
+  const imgJ = $("#cb-jou-img"), imgA = $("#cb-adv-img");
+  const estJoueur = ev.camp === "joueur";
+  const imgAtt = estJoueur ? imgJ : imgA, imgCible = estJoueur ? imgA : imgJ;
+  if (ev.kind === "entree"){
+    imgJ.classList.remove("pop"); void imgJ.offsetWidth; imgJ.classList.add("pop");
+    imgA.classList.remove("pop"); void imgA.offsetWidth; imgA.classList.add("pop");
+    SONS.envoi(); logCombat("Le combat commence !");
+  } else if (ev.kind === "attaque"){
+    const atk = ATTAQUES[ev.attaque] || null;
+    const nomAtk = atk ? atk.nom_fr : ev.attaque;
+    const nomAtt = estJoueur ? (d.joueur.surnom || nomEspece(d.joueur.espece)) : (d.adversaire.surnom || nomEspece(d.adversaire.espece));
+    SONS.de();
+    let texte = nomAtt + " utilise " + nomAtk + " !";
+    if (ev.de) texte += " 🎲 " + ev.de.face + (ev.de.modificateur ? " + " + ev.de.modificateur : "") + " = " + ev.de.total + (typeof ev.seuil === "number" ? " (seuil " + ev.seuil + ")" : "");
+    if (ev.resultat === "echec"){
+      /* Raté visible : l'attaque passe à côté — aucun dégât inventé. */
+      imgAtt.classList.remove("charge-jou","charge-adv"); void imgAtt.offsetWidth;
+      imgAtt.classList.add(estJoueur ? "charge-jou" : "charge-adv");
+      logCombat(texte + " — Ça passe à côté ! Échec.");
+    } else {
+      const critique = ev.critique === true && ev.de && ev.de.face === 20;   // 20 naturel = face du dé uniquement
+      const categorie = atk ? atk.categorie : null;
+      if (categorie === "physique" || !categorie){
+        imgAtt.classList.remove("charge-jou","charge-adv"); void imgAtt.offsetWidth;
+        imgAtt.classList.add(estJoueur ? "charge-jou" : "charge-adv");
+      } else if (categorie === "speciale"){
+        lancerProjectile(estJoueur);
+      } else if (categorie === "statut"){
+        imgAtt.classList.add("aura"); setTimeout(() => imgAtt.classList.remove("aura"), 1700);
+      }
+      setTimeout(() => {
+        imgCible.classList.remove("flash","tremble","tremble-fort"); void imgCible.offsetWidth;
+        imgCible.classList.add("flash", critique ? "tremble-fort" : "tremble");
+        SONS.touche(critique || (typeof ev.degats === "number" && ev.degats >= 15));
+        if (typeof ev.pv_cible_apres === "number"){
+          if (estJoueur) combat.pvA = ev.pv_cible_apres; else combat.pvJ = ev.pv_cible_apres;
+          majBarresCombat();
+        }
+      }, categorie === "speciale" ? 420 : 260);
+      texte += ev.resultat === "nette" ? " — NETTE !" : ev.resultat === "partielle" ? " — partielle." : " — touché.";
+      if (critique) texte += " 💥 COUP CRITIQUE (20 naturel) !";
+      if (typeof ev.degats === "number") texte += " " + ev.degats + " dégâts.";
+      logCombat(texte);
+    }
+  } else if (ev.kind === "statut"){
+    const ic = STATUT_ICONES[ev.statut] || "";
+    if (ev.camp === "joueur") $("#cb-jou-statut").textContent = ic; else $("#cb-adv-statut").textContent = ic;
+    (ev.camp === "joueur" ? imgJ : imgA).classList.add("aura");
+    setTimeout(() => { imgJ.classList.remove("aura"); imgA.classList.remove("aura"); }, 1700);
+    SONS.statut();
+    logCombat((ev.camp === "joueur" ? (d.joueur.surnom || nomEspece(d.joueur.espece)) : (d.adversaire.surnom || nomEspece(d.adversaire.espece))) + " : statut " + ev.statut + " " + ic);
+  } else if (ev.kind === "ko"){
+    const img = ev.camp === "joueur" ? imgJ : imgA;
+    img.classList.add("ko-anim"); SONS.ko();
+    if (ev.camp === "joueur") combat.pvJ = 0; else combat.pvA = 0;
+    majBarresCombat();
+    logCombat((ev.camp === "joueur" ? (d.joueur.surnom || nomEspece(d.joueur.espece)) : (d.adversaire.surnom || nomEspece(d.adversaire.espece))) + " est K.O. !");
+  } else if (ev.kind === "fin"){
+    logCombat(ev.issue === "victoire" ? "🏆 Victoire !" : ev.issue === "defaite" ? "💥 Défaite…" : ev.issue === "fuite" ? "🏃 Fuite réussie." : "Fin du combat.");
+    terminerCombat();
+    return;
+  }
+  if (combat && combat.auto) combat.timer = setTimeout(etapeCombat, 1500);
+  if (combat && combat.idx >= evs.length && !combat.auto) terminerCombat();
+}
+function lancerProjectile(depuisJoueur){
+  const scene = $("#cb-scene");
+  const p = document.createElement("div"); p.className = "projectile";
+  const adv = $("#cb-adv-img").getBoundingClientRect(), jou = $("#cb-jou-img").getBoundingClientRect(), sc = scene.getBoundingClientRect();
+  const dep = depuisJoueur ? jou : adv, arr = depuisJoueur ? adv : jou;
+  p.style.left = (dep.left - sc.left + dep.width * .6) + "px"; p.style.top = (dep.top - sc.top + dep.height * .3) + "px";
+  scene.appendChild(p);
+  const dx = (arr.left + arr.width/2) - (dep.left + dep.width*.6), dy = (arr.top + arr.height*.35) - (dep.top + dep.height*.3);
+  p.animate([{transform:"translate(0,0) scale(1)"},{transform:"translate(" + dx + "px," + dy + "px) scale(1.5)"}], {duration:420, easing:"ease-in"}).onfinish = () => p.remove();
+  setTimeout(() => { if (p.parentNode) p.remove(); }, 600);
+}
+function terminerCombat(){
+  if (!combat) return;
+  if (combat.timer) clearTimeout(combat.timer);
+  $("#btn-suite").style.display = "none";
+  $("#btn-quitter-combat").style.display = "block";
+}
+$("#btn-suite").addEventListener("click", etapeCombat);
+$("#btn-auto").addEventListener("click", () => {
+  if (!combat) return;
+  combat.auto = !combat.auto;
+  $("#btn-auto").textContent = combat.auto ? "⏸ Lecture auto : ON" : "⏩ Lecture auto : OFF";
+  if (combat.auto) etapeCombat(); else if (combat.timer) clearTimeout(combat.timer);
+});
+$("#btn-quitter-combat").addEventListener("click", () => {
+  $("#vue-combat").classList.remove("on");
+  const apres = combat ? combat.apres : null; combat = null;
+  if (apres) apres();
+});
+
+/* ---------- Son global ---------- */
+$("#btn-son").addEventListener("click", () => {
+  sonActif = !sonActif;
+  $("#btn-son").textContent = sonActif ? "🔊 Son : ON" : "🔇 Son : OFF";
+  if (sonActif) SONS.envoi();
+});
+
+/* ---------- Démarrage ---------- */
+chargerDonnees();
+toutRendre();
+montrerVue("accueil");
+</script>
+</body>
+</html>

@@ -1,0 +1,171 @@
+# Mondes & Saisons — appli v1
+
+Appli web statique (une seule page) de la méta-campagne D&D Pokémon
+« Mondes & Saisons » : 9 saisons (Kanto → Paldea) + Tournoi des Champions,
+héritage synchronisé entre saisons, mode de résolution **B+ hybride** en
+**SOLO** pour la v1 (Muse résout les tours dans le fil ; l'appli porte la
+machine d'état du tour et importe les résolutions JSON).
+
+Design de référence : `../DESIGN.md`. Règles de jeu : la Bible de Kanto
+(`~/workspace/dnd-pokemon/REGLES-DURES.md`), inchangée.
+
+## Lancer
+
+```bash
+cd ~/workspace/mondes-saisons/app
+python3 -m http.server 8000
+# puis ouvrir http://localhost:8000/
+```
+
+Un serveur HTTP est nécessaire : l'appli charge ses données par `fetch`
+(`data/pokemon-gen1.json`, `data/attaques.json`), ce que `file://` bloque.
+
+## Données (servies depuis `data/`, schéma contractuel)
+
+- `data/pokemon-gen1.json` : `[{dex_id, nom_fr, nom_en, types:[FR],
+  stats:{pv,attaque,defense,attaque_spe,defense_spe,vitesse},
+  learnset:[{niveau, attaque}], evolution:{vers, niveau, methode}|null}]`
+  — 151 espèces.
+- `data/attaques.json` : `{slug: {nom_fr, type, categorie:
+  "physique"|"speciale"|"statut", puissance|null, precision|null, priorite}}`.
+
+Images et sprites : PokeAPI (official-artwork + sprites face/dos, variantes
+shiny) via `raw.githubusercontent.com/PokeAPI/sprites`.
+
+## Persistance
+
+`localStorage` : index des mondes sous `mondes-saisons-mondes`, un état par
+monde sous `mondes-saisons-monde-<id>`. Aucun backend, aucun Supabase,
+aucune clé API.
+
+## Format de résolution (JSON importable, écran « Jouer »)
+
+Voir `exemple-resolution.json` pour un tour complet et commenté par l'usage.
+Structure :
+
+```json
+{
+  "type": "resolution",
+  "id": "exemple-tour-12",
+  "tour": 12,
+  "horloge": {"duree_minutes": 15, "affichage": "Jour 3 — 14:20"},
+  "narration": "Texte narratif du tour…",
+  "details_techniques": "🎲 Détails des calculs : …",
+  "combat": {                      // optionnel
+    "lieu": "plaine",              // plaine | grotte | foret | mer | arene | ville
+    "joueur":     {"fiche": "Volt", "espece": 25, "surnom": "Volt", "niveau": 12, "pv_max": 48, "shiny": false},
+    "adversaire": {"espece": 19, "surnom": null, "niveau": 10, "pv_max": 40, "shiny": false},
+    "evenements": [
+      {"kind": "entree"},
+      {"kind": "attaque", "camp": "joueur", "attaque": "thunder-shock",
+       "de": {"face": 20, "modificateur": 3, "total": 23}, "seuil": 4,
+       "resultat": "nette", "critique": true, "degats": 18, "pv_cible_apres": 22},
+      {"kind": "statut", "camp": "adversaire", "statut": "paralysie"},
+      {"kind": "ko", "camp": "adversaire"},
+      {"kind": "fin", "issue": "victoire"}
+    ]
+  },
+  "effets": {                      // optionnel, appliqués à l'état
+    "pv": [{"fiche": "Volt", "pv_actuels": 45}],
+    "niveaux": [{"fiche": "Volt", "niveau": 13, "nouvelle_attaque": "iron-tail", "evolution": null}],
+    "captures": [{"espece": 19, "surnom": "Miette", "niveau": 10, "pv_max": 40, "pv_actuels": 22, "caractere": "Méfiant"}],
+    "dex_vus": [19, 25],
+    "argent_delta": 450,
+    "objets": [{"nom": "Potion", "delta": 1}],
+    "badge": null,
+    "recompenses": [{"beneficiaire": "Axel", "detail": "₽450 du dresseur vaincu"}]
+  }
+}
+```
+
+Machine d'état du tour (côté client) :
+`attente_annonce` → (envoi de l'annonce) → `resolution_en_cours` →
+(import de la résolution) → `resolu` (transitoire, interne) → le monde
+passe au **tour suivant, revenu en `attente_annonce`** (la pastille
+affiche « EN ATTENTE D'ANNONCE » pour le nouveau tour).
+
+Gardes à l'import (tous refus explicites, aucun effet appliqué) :
+
+- **État** : l'import est refusé si `etatTour` n'est pas
+  `resolution_en_cours` — il faut d'abord déposer une annonce.
+- **Cohérence de tour** : `resolution.tour` doit égaler le tour courant
+  du monde, sinon rejet (« tour attendu X, tour reçu Y »).
+- **Idempotence** : une résolution pour un tour déjà résolu est rejetée
+  par le contrôle de tour ; de plus, le champ optionnel `"id"` de la
+  résolution est mémorisé dans `idsAppliques` de l'état du monde — un
+  réimport du même `id` est rejeté comme « déjà appliquée ».
+- **Effets sans cible** : un effet `pv` / `niveaux` visant une fiche
+  absente de l'équipe n'est **jamais ignoré en silence** : il est listé
+  dans la zone d'alertes de l'import, dans le récap d'import
+  (« Appliqué » / « Non appliqué » distingués) et dans l'entrée de
+  journal du tour.
+- **Horloge unique** : si la résolution fournit `horloge.affichage`,
+  cette chaîne est stockée (`horlogeAffichage`) et s'affiche partout —
+  en-tête ET journal — en primant sur l'horloge interne calculée.
+
+**Règle d'or (§5b du design)** : aucune donnée inventée côté affichage.
+Pas de `degats` → aucun dégât affiché ; critique seulement si
+`critique: true` **et** face du dé = 20 (20 naturel = face uniquement) ;
+les bénéficiaires de récompenses s'affichent tels que déclarés.
+
+## Formule PV
+
+PV max de référence (base déterministe v1, documentée dans le code) :
+
+```
+PV max = 20 + 2 × niveau + ⌊stat PV de base ÷ 10⌋
+```
+
+Elle sert à créer les fiches de capture **sauf si la capture fournit son
+propre `pv_max`** — dans ce cas, c'est le `pv_max` fourni qui est
+respecté (ex. celui du combat). **Les PV fournis par une résolution
+font toujours foi** (combat : `pv_max` / `pv_cible_apres` ; état :
+`effets.pv`). Montée de niveau : +2 PV max par niveau (Bible).
+
+## Starter (création du monde)
+
+À la création, le joueur choisit son starter — **Bulbizarre (1),
+Salamèche (4) ou Carapuce (7)**, niveau 5, PV pleins selon la formule
+ci-dessus, surnom optionnel. La fiche est créée dans l'équipe dès le
+départ (et l'espèce est marquée vue + capturée au Dex).
+
+## Écrans livrés (v1)
+
+Accueil méta-campagne (liste des mondes + création), Création (dresseur,
+monde, ton Léger/Sombre — variante CSS —, S1 Kanto imposée, état initial
+₽3 000 / jour 1 08:00), Saisons (9 + Tournoi, S1 active, autres verrouillées,
+mécaniques signature S6–S9 « au moment venu »), Jouer (annonce + import),
+Combat plein écran (plateaux CSS par lieu, sprites face/dos + shiny, PV
+animés par snapshot, coins Poké Balls, effets par catégorie d'attaque,
+critique amplifié sur face 20, échec visible, icônes de statuts, K.O.
+chute + fondu, sons WebAudio synthétisés avec bouton ON/OFF global, lecture
+pas à pas ou auto), Équipe, Journal (détails techniques repliables),
+Dex Gén 1 (vu/capturé, compteur, bonus de complétion 50 %/100 %), Sac,
+Passeport (titres + 8 médaillons de Kanto avec effets passifs déclarés dès
+la création), Héritage (verrouillé, règles chiffrées §2 affichées), écran
+Badge plein écran (confettis + fanfare) quand une résolution attribue un badge.
+
+## Limites v1 (assumées)
+
+- **S1 seule jouable** ; S2–S9 et le Tournoi sont affichés verrouillés.
+- **Solo uniquement** : la machine d'état prévoit un second joueur
+  (états par joueur) mais rien ne l'exige ni ne le branche en v1.
+- **Pas de notifications push** : le backend minimal (état du tour +
+  abonnements push) du mode B+ n'est pas dans la v1 statique ; l'état du
+  tour est visible dans l'appli. Le test push réel sur le téléphone d'Axel
+  reste obligatoire avant toute annonce « les notifications marchent ».
+- **Héritage** : écran présent avec les règles chiffrées, mais le choix
+  effectif (3 Pokémon, objets legacy, Parc Héritage) s'ouvrira avec la fin
+  de saison — la mise en scène complète (parade, médaillons qui s'allument)
+  est pour la version d'entre-saison.
+- Écrans **Carte** et **Persos** du design §5 non livrés en v1.
+- Pas de musique de fond (seuls les effets sonores synthétisés, bouton
+  global 🔊).
+- Cris Pokémon non inclus (les sœurs les chargent depuis PokeAPI ; à porter
+  dans le cycle d'updates commun §5c).
+- Les attaques connues d'une fiche = learnset filtré au niveau (4 dernières)
+  + signature éventuelle. Le champ `nouvelle_attaque` d'une résolution est
+  **réel** : il est stocké comme attaque **signature** de la fiche
+  (`f.signature = slug`) et affiché sur la fiche Équipe avec ★ / mention
+  « signature », même si le learnset au niveau ne contient pas (encore)
+  cette attaque.
