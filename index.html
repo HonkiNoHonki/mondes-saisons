@@ -253,6 +253,11 @@ body.ton-sombre .des-bloc{background:#171d4d;color:#cfc6f2}
 .monde-ligne{display:flex;gap:11px;align-items:center;background:var(--carte2);border:2.5px solid var(--bord);border-radius:14px;padding:11px 12px;margin:9px 0}
 .monde-ligne img.mini{width:56px;height:56px;object-fit:contain;background:radial-gradient(circle at 50% 65%,#fff 0 46%,#dcecfb 47% 100%);border:2.5px solid var(--bord);border-radius:12px;flex:0 0 auto}
 .monde-ligne .infos{flex:1;min-width:0}
+.monde-ligne .m-actions{display:flex;flex-direction:column;gap:4px;flex:0 0 auto}
+.monde-ligne .m-actions .btn{margin:0;white-space:nowrap}
+.imp-details{margin:4px 0 10px}
+.imp-details summary{cursor:pointer;font-weight:800;color:var(--doux);font-size:14px;padding:7px 0}
+.imp-details textarea{font-family:ui-monospace,Menlo,monospace;font-size:12.5px;min-height:80px}
 .objet-ligne{display:flex;justify-content:space-between;padding:7px 2px;border-bottom:1.5px dashed #b9c6da;font-weight:700}
 .medaille-ligne{display:flex;gap:11px;align-items:flex-start;background:var(--carte2);border:2.5px solid var(--bord);border-radius:13px;padding:10px 12px;margin:8px 0}
 .medaille-ligne .mi{font-size:30px}
@@ -294,6 +299,16 @@ body.ton-sombre #aucun-monde,body.ton-sombre #equipe-vide,body.ton-sombre #journ
       <div id="liste-mondes"></div>
       <p class="note" id="aucun-monde">Aucun monde pour l'instant. Crée le tien : la saison 1 commence à Kanto.</p>
       <button class="btn btn-rouge" id="btn-nouveau" type="button">✨ Créer un nouveau monde</button>
+      <button class="btn btn-jaune" id="btn-importer-monde" type="button">📥 Importer un monde</button>
+      <input type="file" id="imp-fichier" accept=".json,application/json" style="display:none">
+      <details class="imp-details">
+        <summary>…ou coller le texte d'un export</summary>
+        <textarea id="imp-texte" placeholder="Colle ici le contenu complet d'un fichier d'export Mondes &amp; Saisons (.json)"></textarea>
+        <button class="btn btn-petit btn-jaune" id="btn-importer-texte" type="button">Importer depuis le texte collé</button>
+      </details>
+      <div class="okbox" id="accueil-ok"></div>
+      <div class="erreur" id="accueil-erreur"></div>
+      <p class="note">💡 Un monde vit dans le navigateur où il a été créé. Pour le retrouver dans un autre navigateur (par exemple l'appli épinglée sur l'écran d'accueil), exporte-le là où il se trouve avec « 📤 Exporter », puis importe le fichier ici.</p>
     </div>
     <div class="carte">
       <h2>📖 LA CAMPAGNE</h2>
@@ -493,13 +508,20 @@ body.ton-sombre #aucun-monde,body.ton-sombre #equipe-vide,body.ton-sombre #journ
 <script>
 "use strict";
 /* ============================================================
-   MONDES & SAISONS v1 — appli statique, mode B+ hybride + SOLO.
+   MONDES & SAISONS v1.2 — appli statique, mode B+ hybride + SOLO.
    Les résolutions JSON importées font foi pour tout l'état.
    Règle d'or (§5b) : aucune donnée inventée côté affichage —
    un champ absent dans la résolution => l'effet ne joue pas.
    Formule PV max de référence (Bible, base déterministe v1) :
      PV max = 20 + 2 × niveau + ⌊stat PV de base ÷ 10⌋
    …mais les PV fournis par une résolution priment toujours.
+   v1.2 : export / import de mondes (écran Accueil) — un monde vit
+   dans le localStorage du navigateur qui l'a créé ; l'export .json
+   (format "mondes-saisons-export", version 1) permet de le
+   transférer vers un autre navigateur. Schéma de stockage inchangé.
+   Filet de sécurité : copie « -secours » de l'index et des mondes
+   rafraîchie à chaque démarrage, restauration automatique si l'index
+   a disparu, et refus d'écraser un index non vide par une liste vide.
    ============================================================ */
 
 /* ---------- Constantes du design (verrouillées) ---------- */
@@ -572,9 +594,62 @@ const CLE_INDEX = "mondes-saisons-mondes";
 const cleMonde = id => "mondes-saisons-monde-" + id;
 let monde = null; // monde actif
 function indexMondes(){ try { return JSON.parse(localStorage.getItem(CLE_INDEX) || "[]"); } catch(e){ return []; } }
-function sauverIndex(l){ localStorage.setItem(CLE_INDEX, JSON.stringify(l)); }
+function sauverIndex(l){
+  /* Assurance anti-écrasement : ne jamais remplacer un index stocké
+     non vide par une liste vide. (Aucun écran ne supprime de monde :
+     un index vide face à un index stocké plein est forcément un accident.) */
+  try {
+    if (Array.isArray(l) && !l.length){
+      const brut = localStorage.getItem(CLE_INDEX);
+      const actuel = brut ? JSON.parse(brut) : null;
+      if (Array.isArray(actuel) && actuel.length){ console.warn("Index protégé : écrasement d'un index non vide par une liste vide refusé."); return; }
+    }
+  } catch(e){}
+  localStorage.setItem(CLE_INDEX, JSON.stringify(l));
+}
 function sauver(){ if (monde) localStorage.setItem(cleMonde(monde.id), JSON.stringify(monde)); }
 function chargerMonde(id){ try { return JSON.parse(localStorage.getItem(cleMonde(id)) || "null"); } catch(e){ return null; } }
+/* ---------- Copie de secours automatique (v1.2) ----------
+   Au démarrage, AVANT toute autre écriture : si l'index stocké est
+   non vide, on le recopie (avec les mondes) sous des clés « -secours ».
+   Si l'index a disparu alors qu'une copie non vide existe, on restaure
+   depuis la copie. La protection ne bloque jamais le démarrage. */
+const SUFFIXE_SECOURS = "-secours";
+function lireIndexStocke(){
+  try { const r = localStorage.getItem(CLE_INDEX); if (!r) return null; const l = JSON.parse(r); return Array.isArray(l) ? l : null; }
+  catch(e){ return null; }
+}
+function protegerSauvegardes(){
+  let restaure = false;
+  try {
+    const actuel = lireIndexStocke();
+    if (!actuel || !actuel.length){
+      let secours = null;
+      try { const r = localStorage.getItem(CLE_INDEX + SUFFIXE_SECOURS); secours = r ? JSON.parse(r) : null; } catch(e){}
+      if (Array.isArray(secours) && secours.length){
+        localStorage.setItem(CLE_INDEX, JSON.stringify(secours));
+        secours.forEach(en => {
+          if (en && en.id && !localStorage.getItem(cleMonde(en.id))){
+            const copie = localStorage.getItem(cleMonde(en.id) + SUFFIXE_SECOURS);
+            if (copie) localStorage.setItem(cleMonde(en.id), copie);
+          }
+        });
+        restaure = true;
+      }
+    }
+    const apres = lireIndexStocke();
+    if (apres && apres.length){
+      localStorage.setItem(CLE_INDEX + SUFFIXE_SECOURS, JSON.stringify(apres));
+      apres.forEach(en => {
+        if (en && en.id){
+          const brut = localStorage.getItem(cleMonde(en.id));
+          if (brut) localStorage.setItem(cleMonde(en.id) + SUFFIXE_SECOURS, brut);
+        }
+      });
+    }
+  } catch(e){}
+  return restaure;
+}
 function nouvelEtat(dresseur, nomMonde, ton){
   return {
     id: "m" + Date.now().toString(36), dresseur, nom: nomMonde, ton,
@@ -631,7 +706,14 @@ function rendreAccueil(){
     div.innerHTML = (m.equipe && m.equipe.length ? "<img class='mini' src='" + urlArtwork(m.equipe[0].espece) + "' alt=''>" : "") + "<div class='infos'><b>" + ech(m.nom) + "</b><br><span class='note'>Dresseur : " + ech(m.dresseur) + " · Saison " + m.saison + " (" + ech(m.region) + ") · Tour " + m.tour + " · " + horlogeAffichage(m) + " · Badges " + m.badges.length + "/8 · Ton " + (m.ton === "sombre" ? "Sombre" : "Léger") + "</span></div>";
     const b = document.createElement("button"); b.className = "btn btn-petit btn-jaune"; b.type = "button"; b.textContent = "▶ Ouvrir";
     b.addEventListener("click", () => { monde = m; sauver(); toutRendre(); montrerVue("jouer"); });
-    div.appendChild(b); cont.appendChild(div);
+    const bx = document.createElement("button"); bx.className = "btn btn-petit btn-fantome"; bx.type = "button"; bx.textContent = "📤 Exporter";
+    bx.addEventListener("click", () => exporterMonde(en.id));
+    const bc = document.createElement("button"); bc.className = "btn btn-petit btn-fantome"; bc.type = "button"; bc.textContent = "📋 Copier";
+    bc.title = "Copier le JSON d'export dans le presse-papiers";
+    bc.addEventListener("click", () => copierExportMonde(en.id));
+    const acts = document.createElement("div"); acts.className = "m-actions";
+    acts.appendChild(b); acts.appendChild(bx); acts.appendChild(bc);
+    div.appendChild(acts); cont.appendChild(div);
   });
 }
 function rendreSaisons(){
@@ -790,6 +872,151 @@ $("#btn-creer").addEventListener("click", () => {
   if (!monde.dexCaptures.includes(starterId)) monde.dexCaptures.push(starterId);
   const idx = indexMondes(); idx.push({id: monde.id, nom: monde.nom}); sauverIndex(idx);
   sauver(); toutRendre(); montrerVue("jouer");
+});
+
+/* ---------- Export / import de mondes (v1.2) ----------
+   Un monde vit dans le localStorage du navigateur qui l'a créé.
+   L'export enveloppe le monde dans {format, version, exporteLe, monde}
+   et le propose en téléchargement .json ; si le téléchargement est
+   impossible (webview iOS…), repli presse-papiers, puis repli ultime :
+   le texte est déposé dans la zone de collage pour copie manuelle.
+   L'import valide strictement la structure, reconstruit un monde
+   propre (schéma v1/v1.1 inchangé) et attribue un nouvel id en cas
+   de collision. */
+const FORMAT_EXPORT = "mondes-saisons-export", VERSION_EXPORT = 1;
+function msgAccueil(type, texte){
+  const ok = $("#accueil-ok"), er = $("#accueil-erreur");
+  if (ok) ok.style.display = "none";
+  if (er) er.style.display = "none";
+  const el = type === "ok" ? ok : er;
+  if (el){ el.textContent = texte; el.style.display = "block"; }
+}
+function nomFichierExport(m){
+  const slug = String(m.nom || "monde").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "") || "monde";
+  return "mondes-saisons-" + slug + ".json";
+}
+function texteExportMonde(m){
+  return JSON.stringify({ format: FORMAT_EXPORT, version: VERSION_EXPORT, exporteLe: new Date().toISOString(), monde: m }, null, 1);
+}
+function deposerTexteExport(texte, nomMonde){
+  const t = $("#imp-texte");
+  if (t){ t.value = texte; const d = t.closest("details"); if (d) d.open = true; }
+  msgAccueil("err", "La copie automatique a échoué ici : le texte complet de l'export de « " + nomMonde + " » est dans la zone « …ou coller le texte d'un export » ci-dessus — sélectionne-le et copie-le manuellement.");
+}
+function copierExportMonde(id){
+  const m = chargerMonde(id);
+  if (!m){ msgAccueil("err", "Copie impossible : ce monde est introuvable dans ce navigateur."); return; }
+  const texte = texteExportMonde(m);
+  if (navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(texte).then(
+      () => msgAccueil("ok", "✔ Export de « " + m.nom + " » copié dans le presse-papiers. Dans l'autre navigateur, ouvre Mondes & Saisons, déplie « …ou coller le texte d'un export », colle, puis touche « Importer depuis le texte collé »."),
+      () => deposerTexteExport(texte, m.nom));
+  } else deposerTexteExport(texte, m.nom);
+}
+function exporterMonde(id){
+  const m = chargerMonde(id);
+  if (!m){ msgAccueil("err", "Export impossible : ce monde est introuvable dans ce navigateur."); return; }
+  const texte = texteExportMonde(m);
+  try {
+    const blob = new Blob([texte], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url; a.download = nomFichierExport(m);
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => { try { URL.revokeObjectURL(url); } catch(e){} }, 4000);
+    msgAccueil("ok", "✔ « " + m.nom + " » exporté en fichier .json (regarde dans les téléchargements / l'app Fichiers). Dans l'autre navigateur, ouvre Mondes & Saisons et touche « 📥 Importer un monde ». Si aucun fichier n'arrive, utilise plutôt le bouton « 📋 Copier » de ce même monde.");
+  } catch(e){ copierExportMonde(id); }
+}
+function estObjet(x){ return !!x && typeof x === "object" && !Array.isArray(x); }
+/* Validation stricte + reconstruction propre. Renvoie {monde} ou {erreur}. */
+function validerEtNettoyerMonde(src){
+  if (!estObjet(src)) return { erreur: "le contenu n'est pas un objet de monde." };
+  const chaineNonVide = v => (typeof v === "string" && v.trim()) ? v : null;
+  const id = chaineNonVide(src.id), dresseur = chaineNonVide(src.dresseur), nom = chaineNonVide(src.nom);
+  if (!id) return { erreur: "champ « id » absent ou invalide." };
+  if (!dresseur) return { erreur: "champ « dresseur » absent ou invalide." };
+  if (!nom) return { erreur: "champ « nom » (nom du monde) absent ou invalide." };
+  const nombre = (v, def, min) => (typeof v === "number" && isFinite(v) && (min == null || v >= min)) ? v : def;
+  const tableau = (v, champ) => {
+    if (v == null) return [];
+    if (!Array.isArray(v)) return { erreur: "champ « " + champ + " » : un tableau est attendu." };
+    return v;
+  };
+  const champsTab = ["badges","titres","objets","journal","dexVus","dexCaptures","parcHeritage","idsAppliques","propositions","propsSel"];
+  const tabs = {};
+  for (const c of champsTab){
+    const r = tableau(src[c], c);
+    if (!Array.isArray(r)) return r;
+    tabs[c] = r;
+  }
+  if (src.equipe != null && !Array.isArray(src.equipe)) return { erreur: "champ « equipe » : un tableau est attendu." };
+  const equipe = [];
+  for (const f of (src.equipe || [])){
+    if (!estObjet(f)) return { erreur: "une fiche d'équipe n'est pas un objet." };
+    if (typeof f.espece !== "number" || typeof f.niveau !== "number" || typeof f.pv_max !== "number" || typeof f.pv_actuels !== "number")
+      return { erreur: "une fiche d'équipe est incomplète (espece, niveau, pv_max, pv_actuels numériques requis)." };
+    equipe.push(f);
+  }
+  for (const e of tabs.journal) if (!estObjet(e)) return { erreur: "une entrée de journal n'est pas un objet." };
+  const etats = ["attente_annonce", "resolution_en_cours", "resolu"];
+  return { monde: {
+    id, dresseur, nom,
+    ton: src.ton === "sombre" ? "sombre" : "leger",
+    saison: Math.floor(nombre(src.saison, 1, 1)), region: typeof src.region === "string" && src.region ? src.region : "Kanto",
+    tour: Math.floor(nombre(src.tour, 1, 1)), jour: Math.floor(nombre(src.jour, 1, 1)), minutes: nombre(src.minutes, 8 * 60, 0),
+    argent: nombre(src.argent, 3000),
+    badges: tabs.badges, titres: tabs.titres, saisonTerminee: !!src.saisonTerminee,
+    etatTour: etats.includes(src.etatTour) ? src.etatTour : "attente_annonce",
+    annonceEnCours: typeof src.annonceEnCours === "string" ? src.annonceEnCours : "",
+    propositions: tabs.propositions, propsSel: tabs.propsSel,
+    horlogeAffichage: typeof src.horlogeAffichage === "string" ? src.horlogeAffichage : null,
+    idsAppliques: tabs.idsAppliques,
+    equipe, objets: tabs.objets, journal: tabs.journal,
+    dexVus: tabs.dexVus, dexCaptures: tabs.dexCaptures, parcHeritage: tabs.parcHeritage
+  } };
+}
+function importerMondeDepuisTexte(texte){
+  let data;
+  try { data = JSON.parse(texte); }
+  catch(e){ msgAccueil("err", "Import impossible : le texte n'est pas du JSON lisible (" + e.message + ")."); return; }
+  let brut = null;
+  if (estObjet(data) && data.format === FORMAT_EXPORT){
+    if (!estObjet(data.monde)){ msgAccueil("err", "Import impossible : l'enveloppe d'export ne contient pas de monde."); return; }
+    brut = data.monde;
+  } else if (estObjet(data) && typeof data.dresseur === "string" && typeof data.nom === "string" && Array.isArray(data.equipe)){
+    brut = data;   // monde brut collé directement (sans enveloppe) : accepté, même validation ensuite
+  } else {
+    msgAccueil("err", "Import impossible : ce fichier n'est pas un export Mondes & Saisons (marqueur « " + FORMAT_EXPORT + " » absent).");
+    return;
+  }
+  const v = validerEtNettoyerMonde(brut);
+  if (v.erreur){ msgAccueil("err", "Import impossible : monde invalide — " + v.erreur); return; }
+  const m = v.monde;
+  const idx = indexMondes();
+  if (chargerMonde(m.id) || idx.some(e => e.id === m.id)){
+    let nouvelId = "m" + Date.now().toString(36) + "x" + Math.floor(Math.random() * 1679616).toString(36);
+    while (chargerMonde(nouvelId) || idx.some(e => e.id === nouvelId)) nouvelId += "x";
+    m.id = nouvelId;
+  }
+  try { localStorage.setItem(cleMonde(m.id), JSON.stringify(m)); }
+  catch(e){ msgAccueil("err", "Import impossible : le stockage de ce navigateur a refusé l'écriture (" + e.message + ")."); return; }
+  idx.push({ id: m.id, nom: m.nom }); sauverIndex(idx);
+  rendreAccueil();
+  msgAccueil("ok", "✔ Monde « " + m.nom + " » importé (" + m.dresseur + " · saison " + m.saison + " · tour " + m.tour + ") : il est dans la liste ci-dessus — touche « ▶ Ouvrir » pour jouer.");
+}
+$("#btn-importer-monde").addEventListener("click", () => $("#imp-fichier").click());
+$("#imp-fichier").addEventListener("change", ev => {
+  const f = ev.target.files[0]; ev.target.value = "";
+  if (!f) return;
+  const rd = new FileReader();
+  rd.onload = () => importerMondeDepuisTexte(String(rd.result || ""));
+  rd.onerror = () => msgAccueil("err", "Import impossible : la lecture du fichier a échoué.");
+  rd.readAsText(f);
+});
+$("#btn-importer-texte").addEventListener("click", () => {
+  const t = $("#imp-texte").value.trim();
+  if (!t){ msgAccueil("err", "Import impossible : la zone de texte est vide — colle d'abord le contenu complet d'un export."); return; }
+  importerMondeDepuisTexte(t);
 });
 
 /* ---------- Tour : annonce ---------- */
@@ -1226,9 +1453,11 @@ const STARTERS_CARTES = [
 })();
 
 /* ---------- Démarrage ---------- */
+const mondesRestaures = protegerSauvegardes();
 chargerDonnees();
 toutRendre();
 montrerVue("accueil");
+if (mondesRestaures) msgAccueil("ok", "♻️ Tes mondes avaient disparu de la liste : ils ont été restaurés depuis la copie de secours automatique. Tout est là.");
 </script>
 </body>
 </html>

@@ -1,4 +1,4 @@
-# Mondes & Saisons — appli v1.1
+# Mondes & Saisons — appli v1.2
 
 Appli web statique (une seule page) de la méta-campagne D&D Pokémon
 « Mondes & Saisons » : 9 saisons (Kanto → Paldea) + Tournoi des Champions,
@@ -44,6 +44,26 @@ shiny) via `raw.githubusercontent.com/PokeAPI/sprites`.
 `localStorage` : index des mondes sous `mondes-saisons-mondes`, un état par
 monde sous `mondes-saisons-monde-<id>`. Aucun backend, aucun Supabase,
 aucune clé API.
+
+### Transfert de monde entre navigateurs (v1.2)
+
+Le `localStorage` est propre à chaque navigateur : un monde créé dans le
+navigateur intégré d'une appli n'existe pas dans Safari (et inversement).
+L'écran **Accueil** permet donc, pour chaque monde, un **export** en fichier
+`.json` — enveloppe `{format: "mondes-saisons-export", version: 1,
+exporteLe: <date ISO>, monde: {…}}` — avec repli presse-papiers si le
+téléchargement est impossible (webview iOS), puis repli texte à copier.
+En face, **« 📥 Importer un monde »** accepte le fichier (ou le texte collé) :
+validation stricte de la structure, reconstruction d'un monde propre au
+schéma v1/v1.1 (inchangé), nouvel `id` attribué en cas de collision. Le
+monde importé apparaît dans « Mes mondes » et est immédiatement jouable.
+Un monde brut (sans enveloppe) est aussi accepté, sous la même validation.
+
+Filet de sécurité : à chaque démarrage, si l'index stocké est non vide,
+l'appli en écrit une copie de secours (clés suffixées `-secours`, index et
+mondes) avant toute autre écriture ; si l'index a disparu alors qu'une
+copie non vide existe, elle restaure depuis la copie et le signale. Et
+`sauverIndex` refuse d'écraser un index stocké non vide par une liste vide.
 
 ## Format de résolution (JSON importable, écran « Jouer »)
 
