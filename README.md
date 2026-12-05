@@ -1,10 +1,17 @@
-# Mondes & Saisons — appli v1
+# Mondes & Saisons — appli v1.1
 
 Appli web statique (une seule page) de la méta-campagne D&D Pokémon
 « Mondes & Saisons » : 9 saisons (Kanto → Paldea) + Tournoi des Champions,
 héritage synchronisé entre saisons, mode de résolution **B+ hybride** en
 **SOLO** pour la v1 (Muse résout les tours dans le fil ; l'appli porte la
 machine d'état du tour et importe les résolutions JSON).
+
+**v1.1** : passe visuelle complète (structure et composants de Chant &
+Festin, re-teintés aux couleurs de Mondes & Saisons : bleu nuit `#0e154e`
++ accents des quatre saisons — sakura, été, érable, glace) et **aide de
+choix du MJ** dans l'écran Jouer (champ `propositions`, voir plus bas).
+Aucun changement de format de sauvegarde : les mondes créés en v1 se
+chargent tels quels.
 
 Design de référence : `../DESIGN.md`. Règles de jeu : la Bible de Kanto
 (`~/workspace/dnd-pokemon/REGLES-DURES.md`), inchangée.
@@ -77,6 +84,50 @@ Structure :
   }
 }
 ```
+
+### Champ optionnel `propositions` (aide de choix du MJ, v1.1)
+
+La résolution peut porter, pour le **tour suivant**, les propositions du
+MJ par joueur (c'est l'aide de choix de la campagne Kanto, portée de
+Chant & Festin) :
+
+```json
+"propositions": {
+  "Axel": [
+    {"texte": "Explorer la Route 1…", "couleur": "vert"},
+    {"texte": "Faire chanter Miette près des hautes herbes…", "couleur": "bleu", "marqueur": "🔵"},
+    {"texte": "Forcer le passage de nuit…", "couleur": "rouge"},
+    {"texte": "Défier tous les dresseurs de la Route 1…"}
+  ],
+  "Julien": [
+    {"texte": "Prendre la Route 1 vers Jadielle à son rythme"}
+  ]
+}
+```
+
+- **Rétrocompatible** : champ absent (ou liste vide) → rien ne s'affiche.
+  Forme courte acceptée : `propositions` peut aussi être un simple
+  tableau (il vaut alors pour le joueur du monde), et chaque option peut
+  être une chaîne — un cercle en tête (`"🟢 Explorer…"`) est alors lu
+  comme la couleur et retiré du texte.
+- **Affichage** : les options du joueur du monde apparaissent sous la
+  zone d'annonce (écran Jouer) tant que le tour est en attente d'annonce.
+  Un tap sélectionne (2 choix max, dans l'ordre tapé) et ajoute le texte
+  à l'annonce, séparé par « Puis : » ; un second tap retire le choix.
+  Le texte reste librement modifiable avant l'envoi. L'envoi de
+  l'annonce consomme les propositions.
+- **Version AXEL = avec couleurs** (si le dresseur du monde s'appelle
+  Axel) : la couleur fournie par le MJ s'affiche (pastille + teinte) et
+  le marqueur aussi. Sémantique Kanto, fournie par le MJ — **l'appli ne
+  génère jamais ni couleur ni marqueur** : 🟢 = option la plus fidèle au
+  personnage, 🔴 = meilleure pour l'histoire, 🔵 = option qui joue un
+  trait du personnage (marqueur d'Axel).
+- **Version JULIEN = sans couleurs** (tout autre dresseur) : boutons
+  neutres ; couleurs et marqueurs éventuellement présents dans le JSON
+  sont ignorés à l'affichage — aucune trace du système d'Axel.
+- Les propositions reçues sont stockées dans l'état du monde
+  (`propositions`, `propsSel`) : elles survivent à un rechargement.
+  Les sauvegardes v1, qui n'ont pas ces champs, se chargent normalement.
 
 Machine d'état du tour (côté client) :
 `attente_annonce` → (envoi de l'annonce) → `resolution_en_cours` →

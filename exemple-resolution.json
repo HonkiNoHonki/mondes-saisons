@@ -124,6 +124,37 @@
     "duree_minutes": 15
   },
   "narration": "Route 1, en début d'après-midi. Un Rattata sauvage bondit hors des hautes herbes et barre le chemin à Volt. Le combat est bref mais complet : un Éclair critique ouvre le bal, la Charge du Rattata ne fait qu'effleurer Volt, paralysé dans la foulée, puis une Vive-Attaque manque sa cible. Le Rattata tient toujours debout, à 22 PV, affaibli et paralysé : Axel lance une Poké Ball — Miette rejoint l'équipe ! Un dresseur témoin de la scène, battu la veille par ce même Rattata, offre sa récompense.",
+  "propositions": {
+    "Axel": [
+      {
+        "couleur": "vert",
+        "texte": "Explorer la Route 1 vers Jadielle en laissant Miette marcher hors de sa Ball"
+      },
+      {
+        "texte": "Retourner voir le dresseur témoin et lui proposer un échange contre sa Potion"
+      },
+      {
+        "couleur": "bleu",
+        "marqueur": "🔵",
+        "texte": "Faire chanter Miette près des hautes herbes pour attirer les Roucool du coin"
+      },
+      {
+        "texte": "Défier tous les dresseurs de la Route 1 les uns après les autres"
+      },
+      {
+        "couleur": "rouge",
+        "texte": "Forcer le passage de nuit vers le Mont Sélénite sans passer par Jadielle"
+      }
+    ],
+    "Julien": [
+      {
+        "texte": "Prendre la Route 1 vers Jadielle à son rythme"
+      },
+      {
+        "texte": "S'arrêter pêcher au bord du ruisseau"
+      }
+    ]
+  },
   "tour": 12,
   "type": "resolution",
   "id": "exemple-tour-12"

@@ -14,108 +14,195 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Press+Start+2P&display=swap" rel="stylesheet">
 <style>
+/* ============================================================
+   MONDES & SAISONS v1.1 — identité visuelle : structure et
+   composants de Chant & Festin, re-teintés aux couleurs de
+   Mondes & Saisons (bleu nuit #0e154e + 4 accents saisons :
+   sakura, été, érable, glace). Aucune logique modifiée.
+   ============================================================ */
 :root{
-  --bg:#79c7f2; --bg2:#4a9fd8; --carte:#fffef9; --carte2:#eef6ff; --bord:#20304f;
-  --txt:#1d2a44; --doux:#5a6b8c; --accent:#e3352b; --accent2:#1f7ac0; --jaune:#ffcb05;
-  --ok:#2e9e4f; --ko:#d92c2c; --mid:#f5a524; --rayon:18px;
-  --shadow:0 4px 0 var(--bord);
+  --bg:#0e154e; --bg2:#070b31; --ink:#0b1038; --ombre:#05072a;
+  --carte:#fffef9; --carte2:#f4f6ff; --bord:#0b1038;
+  --txt:#1d2a44; --doux:#6a72a8;
+  --acc:#ffb84d; --acc2:#f59e0b;
+  --sakura:#f78fb8; --ete:#58c96b; --erable:#f59e0b; --glace:#7cc7f2;
+  --accent:#e0483c; --accent2:#2f7fd0; --jaune:#ffb84d;
+  --ok:#2e9e4f; --ko:#d92c2c; --mid:#f5a524; --rayon:20px;
+  --shadow:0 5px 0 var(--ombre);
 }
 body.ton-sombre{
-  --bg:#241d3f; --bg2:#171130; --carte:#2e2753; --carte2:#383064; --bord:#0e0a26;
-  --txt:#f2eefc; --doux:#b3a9d9; --carte-texte:#f2eefc;
+  --carte:#232c6e; --carte2:#2b357c; --bord:#05072a;
+  --txt:#eef1ff; --doux:#a9b2e0;
 }
-*{box-sizing:border-box}
-html{background:var(--bg)}
-body{margin:0;color:var(--txt);font-family:'Baloo 2',-apple-system,'Segoe UI',Roboto,sans-serif;font-size:16px;min-height:100vh;
-  background:linear-gradient(180deg,var(--bg) 0%,var(--bg2) 100%);background-attachment:fixed}
-body.ton-sombre .carte,body.ton-sombre input,body.ton-sombre textarea,body.ton-sombre select{color:var(--txt)}
-.wrap{max-width:760px;margin:0 auto;padding:14px 14px 90px}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{background:var(--bg2)}
+body{margin:0;color:var(--txt);font-family:'Baloo 2',-apple-system,'Segoe UI',Roboto,sans-serif;font-size:16px;font-weight:600;min-height:100vh;
+  background:
+    radial-gradient(rgba(255,255,255,.14) 1.2px, transparent 1.6px) 0 0/26px 26px,
+    radial-gradient(rgba(124,199,242,.12) 1.2px, transparent 1.6px) 13px 13px/26px 26px,
+    linear-gradient(180deg,#131c63 0%,var(--bg) 42%,var(--bg2) 100%);
+  background-attachment:fixed}
+.wrap{max-width:560px;margin:0 auto;padding:14px 12px 96px}
+/* Logo : plaque crème façon CF + bandeau nuit sous le titre */
 h1.logo{font-family:'Press Start 2P',monospace;font-size:19px;line-height:1.5;text-align:center;color:#1d3a8f;
-  background:#fdf6dd;border:3px solid #7d130c;border-radius:14px;box-shadow:0 4px 0 #7d130c;padding:14px 8px;margin:6px 0 4px}
-body.ton-sombre h1.logo{color:#1d3a8f}
-.sous{text-align:center;font-weight:700;margin:8px 0 14px;text-shadow:0 1px 0 rgba(255,255,255,.35)}
-body.ton-sombre .sous{text-shadow:none;color:var(--doux)}
-.carte{background:var(--carte);border:3px solid var(--bord);border-radius:var(--rayon);padding:16px 15px;margin:14px 0;box-shadow:var(--shadow)}
-.carte h2{font-family:'Press Start 2P',monospace;font-size:14px;line-height:1.6;margin:0 0 12px;color:var(--txt)}
-.carte h3{margin:14px 0 8px;font-size:17px}
-.btn{display:block;width:100%;border:3px solid var(--bord);border-radius:14px;padding:13px;font-size:16.5px;font-weight:800;cursor:pointer;margin:9px 0;font-family:inherit;background:linear-gradient(180deg,#fff,#eef3fb);color:#1d2a44;box-shadow:0 4px 0 var(--bord);transition:transform .08s,box-shadow .15s}
-.btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--bord)}
-.btn-rouge{background:linear-gradient(180deg,#ff6a5e,#e3352b);color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.3)}
-.btn-jaune{background:linear-gradient(180deg,#ffe066,#ffcb05);color:#4a3200}
+  background:#fdf6dd;border:3px solid #7d130c;border-radius:14px;box-shadow:0 4px 0 #7d130c;padding:14px 8px 12px;margin:6px 0 10px}
+h1.logo .logo-sub{display:block;margin:10px auto 0;background:#0e154e;color:var(--glace);border-radius:6px;padding:7px 6px 6px;font-size:9.5px;letter-spacing:.06em;max-width:340px;line-height:1.5}
+.sous{display:none}
+/* Cartes : recette CF (.card) */
+.carte{background:var(--carte);border:3px solid var(--bord);border-radius:var(--rayon);padding:14px;margin:0 0 14px;box-shadow:var(--shadow);color:var(--txt)}
+.carte h2{display:inline-block;background:linear-gradient(180deg,#ffc46b,var(--acc));color:var(--ink);border:3px solid var(--bord);border-radius:99px;padding:4px 16px;box-shadow:0 3px 0 var(--ombre);font-family:inherit;font-size:17px;font-weight:800;line-height:1.35;margin:0 0 12px}
+.carte h3{display:inline-block;background:#dcefff;color:var(--ink);border:2.5px solid var(--bord);border-radius:99px;padding:3px 13px;box-shadow:0 2px 0 var(--ombre);font-size:15px;font-weight:800;margin:12px 0 9px}
+.btn{display:block;width:100%;border:3px solid var(--bord);border-radius:14px;padding:12px;font-size:16.5px;font-weight:800;cursor:pointer;margin:9px 0;font-family:inherit;background:linear-gradient(180deg,#fff,#eef3fb);color:#1d2a44;box-shadow:0 4px 0 var(--ombre);transition:transform .08s,box-shadow .15s;touch-action:manipulation}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ombre)}
+.btn-rouge{background:linear-gradient(180deg,#ff7a6e,#e0483c);color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.3)}
+.btn-jaune{background:linear-gradient(180deg,#ffd08a,var(--acc));color:#40260a}
 .btn-petit{width:auto;display:inline-block;padding:8px 16px;font-size:14.5px;margin:4px 4px 4px 0}
-.btn-fantome{background:var(--carte);color:var(--txt);border-width:2.5px;box-shadow:0 3px 0 rgba(32,48,79,.55)}
+.btn-fantome{background:var(--carte);color:var(--txt);border-width:2.5px;box-shadow:0 3px 0 rgba(5,7,42,.55)}
 label{display:block;font-size:12.5px;font-weight:800;letter-spacing:.5px;text-transform:uppercase;color:var(--doux);margin:13px 0 5px}
-input[type=text],select,textarea{width:100%;background:#fff;border:2.5px solid var(--bord);border-radius:12px;color:#1d2a44;padding:12px;font-size:16px;font-family:inherit}
-body.ton-sombre input,body.ton-sombre select,body.ton-sombre textarea{background:#241d45;color:#f2eefc}
+input[type=text],select,textarea{width:100%;background:#fff;border:3px solid var(--bord);border-radius:12px;color:#1d2a44;padding:11px 12px;font-size:16px;font-family:inherit;font-weight:600}
+body.ton-sombre input,body.ton-sombre select,body.ton-sombre textarea{background:#171d4d;color:#eef1ff}
 textarea{min-height:96px;resize:vertical}
-.pastille{display:inline-block;background:#fff;border:2px solid var(--bord);border-radius:999px;padding:4px 12px;font-size:13px;font-weight:700;margin:2px 3px 2px 0;color:#1d2a44}
+select.masque{display:none}
+.pastille{display:inline-block;background:var(--carte2);border:2px solid var(--bord);border-radius:999px;padding:3px 12px;font-size:13px;font-weight:800;margin:2px 3px 2px 0;color:var(--txt)}
 .pastille.ok{border-color:var(--ok);color:#176b31;background:#e4f7e9}
 .pastille.attente{color:var(--doux)}
-.note{font-size:13.5px;color:var(--doux);line-height:1.5}
-.erreur{background:#ffe3e0;border:2.5px solid var(--ko);border-radius:12px;padding:11px 13px;font-size:14px;margin:10px 0;color:#7a1410;display:none}
-.alertebox{background:#fff3d6;border:2.5px solid var(--mid);border-radius:12px;padding:11px 13px;font-size:14px;margin:10px 0;color:#6b4a00;display:none}
-.okbox{background:#e4f7e9;border:2.5px solid var(--ok);border-radius:12px;padding:11px 13px;font-size:14px;margin:10px 0;color:#14532a;display:none}
-/* Navigation bas */
-nav#barre{position:fixed;left:0;right:0;bottom:0;background:var(--carte);border-top:3px solid var(--bord);display:none;z-index:40;padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
-nav#barre.on{display:flex;justify-content:space-around}
-nav#barre button{background:none;border:none;font-family:inherit;font-weight:800;font-size:11.5px;color:var(--doux);cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px 2px}
+.note{font-size:13.5px;color:var(--doux);line-height:1.5;font-weight:600}
+.erreur{background:#ffe3e0;border:2.5px solid var(--ko);border-radius:12px;padding:11px 13px;font-size:14px;margin:10px 0;color:#7a1410;display:none;font-weight:700}
+.alertebox{background:#fff3d6;border:2.5px solid var(--mid);border-radius:12px;padding:11px 13px;font-size:14px;margin:10px 0;color:#6b4a00;display:none;font-weight:700}
+.okbox{background:#e4f7e9;border:2.5px solid var(--ok);border-radius:12px;padding:11px 13px;font-size:14px;margin:10px 0;color:#14532a;display:none;font-weight:700}
+/* Navigation bas : onglets façon CF */
+nav#barre{position:fixed;left:0;right:0;bottom:0;background:var(--carte);border-top:3px solid var(--bord);box-shadow:0 -3px 0 rgba(5,7,42,.35);display:none;z-index:40;padding:7px 6px calc(7px + env(safe-area-inset-bottom))}
+nav#barre.on{display:flex;justify-content:space-around;gap:2px}
+nav#barre button{background:none;border:2.5px solid transparent;font-family:inherit;font-weight:800;font-size:11.5px;color:var(--doux);cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;padding:5px 7px;border-radius:99px}
 nav#barre button .ic{font-size:20px}
-nav#barre button.actif{color:var(--accent)}
-/* Barre du haut monde actif */
-#haut{display:none;align-items:center;gap:8px;flex-wrap:wrap;margin:10px 0 0}
+nav#barre button.actif{color:var(--ink);background:linear-gradient(180deg,#ffc46b,var(--acc));border-color:var(--bord);box-shadow:0 2px 0 var(--ombre)}
+/* Barre du haut monde actif : bandeau segmenté façon CF (.strip) */
+#haut{display:none;background:var(--carte);border:3px solid var(--bord);border-radius:16px;box-shadow:0 4px 0 var(--ombre);overflow:hidden;margin:0 0 14px;align-items:stretch}
 #haut.on{display:flex}
-#haut .pastille{margin:0 3px 0 0}
-#btn-son{margin-left:auto}
+#haut .pastille{flex:1;text-align:center;border:none;border-right:2px solid #e2e6fa;border-radius:0;background:none;margin:0;padding:8px 4px;font-size:12.5px;display:flex;align-items:center;justify-content:center;color:var(--txt)}
+body.ton-sombre #haut .pastille{border-right-color:#3a4390}
+#btn-son{flex:0 0 auto;margin:5px;border-radius:99px}
+/* ===== JOUER : carte d'état héros façon CF (.state) ===== */
+.hero{background:linear-gradient(180deg,#26307a,#141c56);border:3px solid var(--bord);border-radius:var(--rayon);box-shadow:var(--shadow);padding:12px;margin:0 0 14px;color:#fff;overflow:hidden}
+.hero-chips{display:flex;gap:6px;flex-wrap:wrap}
+.hchip{background:rgba(255,255,255,.18);border-radius:99px;padding:3px 12px;font-weight:800;font-size:13.5px;color:#fff}
+.hero-titre{margin:10px 2px 8px;font-size:25px;line-height:1.12;font-weight:800}
+.lieu-pill{display:inline-block;background:var(--sakura);color:var(--ink);border:3px solid var(--bord);border-radius:99px;padding:4px 14px;font-weight:800;font-size:14.5px;box-shadow:0 3px 0 var(--ombre)}
+.hero-scene{position:relative;margin-top:12px;height:158px;border:3px solid var(--bord);border-radius:14px;overflow:hidden;
+  background:
+    radial-gradient(ellipse 130px 26px at 50% 96%, rgba(0,0,0,.20), transparent 70%),
+    radial-gradient(circle 26px at 84% 20%, #fff8d6 96%, transparent),
+    radial-gradient(ellipse 90px 22px at 18% 26%, rgba(255,255,255,.95) 60%, transparent),
+    radial-gradient(ellipse 120px 26px at 68% 16%, rgba(255,255,255,.85) 60%, transparent),
+    linear-gradient(180deg,#8ed6ff 0%,#cdeffd 44%,#8fce6e 44.2%,#5da24a 100%)}
+.hero-sprite{position:absolute;left:8%;bottom:12%;width:96px;height:96px;object-fit:contain;image-rendering:pixelated;z-index:2;filter:drop-shadow(0 3px 0 rgba(0,0,0,.18))}
+.hero-scene::after{content:"";position:absolute;left:6%;bottom:9%;width:120px;height:20px;border-radius:50%;background:rgba(0,0,0,.18);z-index:1}
+.hero-hp{position:absolute;right:4%;bottom:8%;width:56%;max-width:250px;background:#f8f7ff;border:3px solid var(--bord);border-radius:14px;padding:6px 10px;z-index:3;color:#1d2a44;box-shadow:0 3px 0 rgba(5,7,42,.4)}
+.hero-hp .hn{display:flex;justify-content:space-between;gap:4px;font-weight:800;font-size:14.5px}
+.hero-hp .hn small{color:var(--doux);font-weight:700}
+.hero-hp .pv{font-size:12px;color:var(--doux);font-weight:700}
+/* État du tour : encadré pointillé façon CF (.reslock) */
+.etat-tour{font-weight:800;font-size:15px;text-align:center;border:3px dashed var(--bord);border-radius:12px;padding:11px 10px;background:#eef4ff;color:var(--txt);margin-bottom:6px}
+.etat-tour.resolution{background:#fdeef5;border-color:#c2437e}
+.etat-tour.resolu{background:#e4f7e9;border-color:var(--ok)}
+@keyframes pulseEtat{0%,100%{opacity:1}50%{opacity:.55}}
+.etat-tour.resolution{animation:pulseEtat 1.6s ease-in-out infinite}
+/* ===== Propositions du MJ : boutons façon CF (.sugg) ===== */
+.props-titre{display:inline-block;background:var(--sakura);border:2.5px solid var(--bord);border-radius:99px;padding:3px 13px;box-shadow:0 2px 0 var(--ombre);font-size:15px;font-weight:800;color:var(--ink);margin:14px 0 9px}
+.sugg{display:block;width:100%;text-align:left;margin:6px 0;padding:10px 12px;border:3px solid var(--bord);border-radius:14px;background:var(--carte2);color:var(--txt);font:inherit;font-weight:700;font-size:15px;cursor:pointer;touch-action:manipulation;box-shadow:0 3px 0 var(--ombre)}
+.sugg:active{transform:translateY(2px);box-shadow:none}
+.sugg.sel{background:linear-gradient(180deg,#ffc46b,var(--acc));color:var(--ink)}
+.sugg .dot{display:inline-block;width:14px;height:14px;border-radius:50%;border:2px solid var(--bord);margin-right:8px;vertical-align:-2px}
+.sugg .dot.vert{background:var(--ete)} .sugg .dot.rouge{background:#e5483c} .sugg .dot.bleu{background:var(--glace)} .sugg .dot.jaune{background:var(--acc)}
+.sugg.c-vert{background:#e9f9ec} .sugg.c-rouge{background:#fdecea} .sugg.c-bleu{background:#e8f4fe} .sugg.c-jaune{background:#fff3d6}
+body.ton-sombre .sugg.c-vert,body.ton-sombre .sugg.c-rouge,body.ton-sombre .sugg.c-bleu,body.ton-sombre .sugg.c-jaune{background:var(--carte2)}
+.sugg.sel.c-vert,.sugg.sel.c-rouge,.sugg.sel.c-bleu,.sugg.sel.c-jaune{background:linear-gradient(180deg,#ffc46b,var(--acc))}
+.sugg .mq{margin-left:6px}
 /* Saisons */
 .saison{display:flex;gap:12px;align-items:center;background:var(--carte2);border:2.5px solid var(--bord);border-radius:14px;padding:12px;margin:9px 0}
 .saison.verrouillee{opacity:.62;filter:grayscale(.35)}
-.saison .num{font-family:'Press Start 2P',monospace;font-size:13px;background:var(--jaune);border:2.5px solid var(--bord);border-radius:10px;padding:8px 7px;color:#4a3200;flex:0 0 auto}
+.saison .num{font-family:'Press Start 2P',monospace;font-size:13px;background:var(--acc);border:2.5px solid var(--bord);border-radius:10px;padding:8px 7px;color:#40260a;flex:0 0 auto}
+#liste-saisons .saison:nth-child(4n+1) .num{background:var(--sakura)}
+#liste-saisons .saison:nth-child(4n+2) .num{background:var(--ete);color:#0d3316}
+#liste-saisons .saison:nth-child(4n+3) .num{background:var(--acc)}
+#liste-saisons .saison:nth-child(4n+4) .num{background:var(--glace);color:#0d2f47}
 .saison .infos{flex:1}
 .saison .titre{font-weight:800;font-size:16.5px}
 .saison .meta{font-size:13px;color:var(--doux);font-weight:600}
 .cadenas{font-size:22px}
-/* Équipe / fiches */
-.fiche{display:flex;gap:13px;background:var(--carte2);border:2.5px solid var(--bord);border-radius:14px;padding:12px;margin:10px 0;align-items:flex-start}
-.fiche img.art{width:104px;height:104px;object-fit:contain;background:radial-gradient(circle at 50% 65%,#fff 0 46%,#dcecfb 47% 100%);border:2.5px solid var(--bord);border-radius:12px;flex:0 0 auto}
+/* Équipe / fiches : lignes façon CF (.team) */
+.fiche{display:flex;gap:13px;background:var(--carte2);border:3px solid var(--bord);border-radius:16px;padding:10px 12px;margin:10px 0;align-items:flex-start;box-shadow:0 4px 0 var(--ombre)}
+.fiche img.art{width:104px;height:104px;object-fit:contain;background:radial-gradient(circle at 50% 65%,#fff 0 46%,#dcecfb 47% 100%);border:3px solid var(--bord);border-radius:12px;flex:0 0 auto}
 .fiche .corps{flex:1;min-width:0}
 .fiche .nom{font-weight:800;font-size:18px}
 .fiche .esp{font-size:13.5px;color:var(--doux);font-weight:700}
-.barre-pv{height:14px;background:#3a3a3a;border:2px solid var(--bord);border-radius:999px;overflow:hidden;margin:6px 0 3px}
+.barre-pv{height:11px;background:#dde3f5;border:2px solid var(--bord);border-radius:999px;overflow:hidden;margin:4px 0}
 .barre-pv>i{display:block;height:100%;background:linear-gradient(180deg,#7ee787,#2e9e4f);transition:width .8s ease}
 .barre-pv>i.moy{background:linear-gradient(180deg,#ffd76a,#f5a524)}
 .barre-pv>i.bas{background:linear-gradient(180deg,#ff8a7a,#e5483c)}
 .type-pill{display:inline-block;border-radius:999px;padding:2px 10px;font-size:12px;font-weight:800;color:#fff;text-shadow:0 1px 1px rgba(0,0,0,.35);margin-right:4px;border:2px solid rgba(0,0,0,.25)}
 .atk{display:inline-block;background:#fff;border:2px solid var(--bord);border-radius:999px;padding:3px 11px;font-size:13px;font-weight:700;margin:2px 3px 2px 0;color:#1d2a44}
-/* Journal */
-.entree{background:var(--carte2);border:2px solid #b9d2ea;border-left:5px solid var(--accent2);border-radius:12px;padding:12px 13px;margin:9px 0}
-body.ton-sombre .entree{border-color:#554d8a}
-.entree .tete{font-weight:800;font-size:14px;margin-bottom:5px}
+body.ton-sombre .atk{background:#171d4d;color:#eef1ff}
+/* Journal : entrées façon CF (en-tête pilule nuit) */
+.entree{background:#fff;border:2.5px solid var(--bord);border-radius:14px;padding:12px 13px;margin:9px 0;box-shadow:0 3px 0 var(--ombre);color:#1d2a44}
+body.ton-sombre .entree{background:#1d2560;color:#eef1ff}
+.entree .tete{display:inline-block;background:#232c6e;color:#fff;border-radius:99px;padding:3px 12px;font-weight:800;font-size:13.5px;margin-bottom:8px}
 .entree details{margin-top:8px}
 .entree summary{cursor:pointer;font-weight:700;font-size:13.5px}
-.des-bloc{font-family:ui-monospace,Menlo,monospace;font-size:12.5px;background:#fff;color:#44506b;border:1.5px dashed #9db2d4;border-radius:9px;padding:8px 10px;margin-top:7px;white-space:pre-wrap;line-height:1.55}
-body.ton-sombre .des-bloc{background:#241d45;color:#cfc6f2}
-/* Dex */
+.des-bloc{font-family:ui-monospace,Menlo,monospace;font-size:12.5px;background:#f4f6ff;color:#44506b;border:1.5px dashed #9db2d4;border-radius:9px;padding:8px 10px;margin-top:7px;white-space:pre-wrap;line-height:1.55}
+body.ton-sombre .des-bloc{background:#171d4d;color:#cfc6f2}
+/* Dex : cellules façon CF (.dexcell) */
 .dex-grille{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:9px}
-.dex-case{background:#fff;border:2.5px solid var(--bord);border-radius:12px;padding:7px 4px;text-align:center;color:#1d2a44}
+.dex-case{background:#f2f4ff;border:2.5px solid var(--bord);border-radius:12px;padding:7px 4px;text-align:center;color:#1d2a44;position:relative}
 .dex-case img{width:64px;height:64px;object-fit:contain}
 .dex-case .dn{font-size:12px;font-weight:800;line-height:1.25}
 .dex-case .dnum{font-size:11px;color:#8a97ad;font-weight:700}
 .dex-case.nonvu img{filter:brightness(0) opacity(.35)}
 .dex-case.nonvu .dn{color:#8a97ad}
-.dex-case.capture{border-color:var(--ok);background:#eefaf1;box-shadow:0 3px 0 var(--ok)}
+.dex-case.capture{border-color:var(--bord);background:#ffe9f3;box-shadow:0 3px 0 var(--ombre)}
+.dex-case.capture::after{content:"✔";position:absolute;top:4px;right:4px;background:var(--ok);color:#fff;border:2px solid var(--bord);border-radius:50%;width:20px;height:20px;font-size:12px;display:grid;place-items:center;font-weight:800}
 /* Combat */
-#vue-combat{position:fixed;inset:0;z-index:60;display:none;flex-direction:column;background:#10101c}
+#vue-combat{position:fixed;inset:0;z-index:60;display:none;flex-direction:column;background:#0a0e33}
 #vue-combat.on{display:flex}
 .scene{position:relative;flex:1;overflow:hidden;min-height:300px}
 .scene .ciel{position:absolute;inset:0}
-.lieu-plaine .ciel{background:linear-gradient(180deg,#8ed6ff 0%,#cdeffd 45%,#8fce6e 45.2%,#6cb84f 100%)}
-.lieu-plaine .ciel::after{content:"";position:absolute;left:0;right:0;top:44%;height:10px;background:#a5dd8d;opacity:.7}
-.lieu-grotte .ciel{background:linear-gradient(180deg,#241d33 0%,#3a2f52 55%,#574a75 55.2%,#463a61 100%)}
-.lieu-foret .ciel{background:linear-gradient(180deg,#bfe8c8 0%,#dff5da 40%,#5da864 40.2%,#3f7d46 100%)}
-.lieu-mer .ciel{background:linear-gradient(180deg,#aee3ff 0%,#d8f4ff 38%,#3f9fd8 38.2%,#2b7fb8 100%)}
-.lieu-arene .ciel{background:linear-gradient(180deg,#574a75 0%,#8a7bb5 45%,#c9b458 45.2%,#a8913f 100%)}
-.lieu-ville .ciel{background:linear-gradient(180deg,#ffd9a0 0%,#ffecc9 45%,#9a8f7d 45.2%,#7d7261 100%)}
-.plateau{position:absolute;width:62%;height:21%;border-radius:50%;background:radial-gradient(ellipse at center,rgba(255,255,255,.5),rgba(0,0,0,.14) 70%,transparent 72%)}
+.lieu-plaine .ciel{background:
+  radial-gradient(circle 30px at 85% 14%, #fff8d6 96%, transparent),
+  radial-gradient(ellipse 100px 24px at 16% 20%, rgba(255,255,255,.95) 60%, transparent),
+  radial-gradient(ellipse 130px 28px at 66% 12%, rgba(255,255,255,.85) 60%, transparent),
+  radial-gradient(ellipse 60% 30% at 18% 47%, #a5dd8d 62%, transparent),
+  radial-gradient(ellipse 60% 30% at 84% 48%, #93d178 62%, transparent),
+  repeating-linear-gradient(90deg, rgba(255,255,255,.05) 0 14px, transparent 14px 28px),
+  linear-gradient(180deg,#8ed6ff 0%,#cdeffd 44%,#8fce6e 44.2%,#57a047 100%)}
+.lieu-grotte .ciel{background:
+  radial-gradient(rgba(255,255,255,.16) 1.2px, transparent 1.7px) 4px 8px/34px 34px,
+  radial-gradient(ellipse 70% 34% at 50% 108%, #6b5a8f 60%, transparent),
+  linear-gradient(180deg,#171130 0%,#2c2350 52%,#574a75 52.2%,#3e3462 100%)}
+.lieu-grotte .ciel::before{content:"";position:absolute;left:0;right:0;top:0;height:64px;background:linear-gradient(180deg,#120d28,#241c44);clip-path:polygon(0 0,100% 0,100% 22%,94% 20%,90% 58%,85% 24%,78% 20%,73% 66%,68% 22%,60% 18%,55% 52%,49% 20%,42% 24%,37% 60%,32% 21%,24% 18%,19% 55%,14% 22%,7% 19%,4% 48%,0 24%)}
+.lieu-foret .ciel{background:
+  radial-gradient(ellipse 46px 60px at 8% 40%, #2e6b38 62%, transparent),
+  radial-gradient(ellipse 56px 72px at 26% 37%, #357a41 62%, transparent),
+  radial-gradient(ellipse 50px 64px at 76% 38%, #2e6b38 62%, transparent),
+  radial-gradient(ellipse 60px 76px at 94% 41%, #357a41 62%, transparent),
+  repeating-linear-gradient(90deg, rgba(0,0,0,.05) 0 12px, transparent 12px 24px),
+  linear-gradient(180deg,#bfe8c8 0%,#dff5da 38%,#5da864 38.2%,#3f7d46 100%)}
+.lieu-mer .ciel{background:
+  radial-gradient(circle 28px at 82% 15%, #fff8d6 96%, transparent),
+  radial-gradient(ellipse 110px 24px at 24% 18%, rgba(255,255,255,.9) 60%, transparent),
+  linear-gradient(180deg, rgba(255,255,255,.85), rgba(255,255,255,0) 6%),
+  repeating-linear-gradient(0deg, rgba(255,255,255,.14) 0 3px, transparent 3px 17px),
+  linear-gradient(180deg,#aee3ff 0%,#d8f4ff 36%,#ffffff 36.4%,#3f9fd8 37.2%,#2b7fb8 100%)}
+.lieu-arene .ciel{background:
+  radial-gradient(rgba(247,143,184,.5) 2px, transparent 2.8px) 0 6px/22px 22px,
+  radial-gradient(rgba(124,199,242,.5) 2px, transparent 2.8px) 11px 17px/22px 22px,
+  radial-gradient(ellipse 65% 40% at 50% 62%, #e8d9a0 55%, transparent),
+  linear-gradient(180deg,#232c6e 0%,#4a5596 34%,#8a7bb5 40%,#c9b458 44.2%,#a8913f 100%)}
+.lieu-ville .ciel{background:
+  linear-gradient(180deg, transparent 0 30%, #4a4470 30.2% 36%, transparent 36.2%),
+  repeating-linear-gradient(90deg, #574a75 0 34px, #463a61 34px 40px, transparent 40px 74px),
+  repeating-linear-gradient(0deg, rgba(255,255,255,.06) 0 10px, transparent 10px 20px),
+  linear-gradient(180deg,#ffd9a0 0%,#ffecc9 42%,#9a8f7d 42.2%,#7d7261 100%)}
+.plateau{position:absolute;width:62%;height:21%;border-radius:50%;background:radial-gradient(ellipse at center,rgba(255,255,255,.55) 0 52%,rgba(0,0,0,.16) 74%,transparent 78%);box-shadow:0 10px 18px -8px rgba(0,0,0,.35)}
 .plateau.adv{right:2%;top:34%}
 .plateau.jou{left:2%;bottom:13%}
 .sprite{position:absolute;width:38%;max-width:230px;image-rendering:auto;filter:drop-shadow(0 8px 6px rgba(0,0,0,.3));z-index:3}
@@ -138,7 +225,7 @@ body.ton-sombre .des-bloc{background:#241d45;color:#cfc6f2}
 .aura{animation:auraPulse .8s ease 2}
 .projectile{position:absolute;width:34px;height:34px;border-radius:50%;z-index:5;pointer-events:none;
   background:radial-gradient(circle at 35% 35%,#fff,#ffd76a 45%,#f08c1e);box-shadow:0 0 18px 6px rgba(255,180,60,.75)}
-.boite-pv{position:absolute;background:rgba(255,254,249,.96);border:3px solid var(--bord);border-radius:12px;padding:8px 12px;min-width:190px;z-index:4;box-shadow:0 3px 0 rgba(0,0,0,.35);color:#1d2a44}
+.boite-pv{position:absolute;background:#f8f7ff;border:3px solid var(--bord);border-radius:14px;padding:7px 11px;min-width:190px;z-index:4;box-shadow:0 3px 0 rgba(5,7,42,.4);color:#1d2a44}
 .boite-pv.adv{left:4%;top:5%}
 .boite-pv.jou{right:4%;bottom:24%}
 .boite-pv .bnom{font-weight:800;font-size:15.5px}
@@ -151,33 +238,46 @@ body.ton-sombre .des-bloc{background:#241d45;color:#cfc6f2}
 .ball::after{content:"";position:absolute;left:50%;top:50%;width:5px;height:5px;border-radius:50%;background:#fff;border:1.5px solid #222;transform:translate(-50%,-50%)}
 .ball.ko{background:linear-gradient(180deg,#8a8a8a 0 46%,#222 46% 54%,#cfcfcf 54% 100%);opacity:.55}
 #combat-bas{background:#fffef9;border-top:3px solid var(--bord);padding:13px 15px;color:#1d2a44}
-#combat-log{font-size:16.5px;font-weight:700;min-height:52px;line-height:1.45}
+#combat-log{font-size:16.5px;font-weight:700;min-height:52px;line-height:1.45;border:3px dashed #b9c2e8;border-radius:12px;padding:10px 12px;background:#f7f9ff;margin-bottom:10px}
 #combat-bas .btn{margin-bottom:0}
 /* Badge plein écran */
-#vue-badge{position:fixed;inset:0;z-index:70;display:none;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 35%,#3a2f7a,#171130 75%);text-align:center;padding:20px}
+#vue-badge{position:fixed;inset:0;z-index:70;display:none;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 35%,#26307a,#070b31 78%);text-align:center;padding:20px}
 #vue-badge.on{display:flex}
 #vue-badge .medaille{font-size:110px;animation:popin .6s ease}
-#vue-badge h2{font-family:'Press Start 2P',monospace;color:#ffcb05;font-size:19px;line-height:1.7;text-shadow:0 3px 0 #7d130c}
+#vue-badge h2{font-family:'Press Start 2P',monospace;color:var(--acc);font-size:19px;line-height:1.7;text-shadow:0 3px 0 #7d130c}
 #vue-badge p{color:#f2eefc;font-weight:700;font-size:17px}
 .confetti{position:absolute;top:-14px;width:11px;height:16px;border-radius:2px;animation:confchute linear forwards;z-index:1}
 @keyframes confchute{to{transform:translateY(105vh) rotate(720deg)}}
 .vue{display:none}
 .vue.on{display:block}
-.monde-ligne{display:flex;gap:10px;align-items:center;background:var(--carte2);border:2.5px solid var(--bord);border-radius:14px;padding:12px;margin:9px 0}
-.monde-ligne .infos{flex:1}
+.monde-ligne{display:flex;gap:11px;align-items:center;background:var(--carte2);border:2.5px solid var(--bord);border-radius:14px;padding:11px 12px;margin:9px 0}
+.monde-ligne img.mini{width:56px;height:56px;object-fit:contain;background:radial-gradient(circle at 50% 65%,#fff 0 46%,#dcecfb 47% 100%);border:2.5px solid var(--bord);border-radius:12px;flex:0 0 auto}
+.monde-ligne .infos{flex:1;min-width:0}
 .objet-ligne{display:flex;justify-content:space-between;padding:7px 2px;border-bottom:1.5px dashed #b9c6da;font-weight:700}
 .medaille-ligne{display:flex;gap:11px;align-items:flex-start;background:var(--carte2);border:2.5px solid var(--bord);border-radius:13px;padding:10px 12px;margin:8px 0}
 .medaille-ligne .mi{font-size:30px}
 .medaille-ligne .vide{opacity:.45;filter:grayscale(1)}
-.etat-tour{font-family:'Press Start 2P',monospace;font-size:11.5px;line-height:1.7;text-align:center;border:3px solid var(--bord);border-radius:12px;padding:10px;background:#fdf6dd;color:#1d2a44;box-shadow:0 3px 0 var(--bord)}
-.etat-tour.resolution{background:#ffe3e0}
-.etat-tour.resolu{background:#e4f7e9}
+/* États vides soignés (pas d'allure d'erreur) */
+#aucun-monde,#equipe-vide,#journal-vide,#sac-vide{display:block;text-align:center;border:2.5px dashed #b9c2e8;border-radius:14px;padding:16px 12px;background:#f7f9ff;color:var(--doux);font-weight:700;font-size:14.5px;line-height:1.5}
+body.ton-sombre #aucun-monde,body.ton-sombre #equipe-vide,body.ton-sombre #journal-vide,body.ton-sombre #sac-vide{background:#1d2560;border-color:#3a4390}
+#aucun-monde::before,#equipe-vide::before,#journal-vide::before,#sac-vide::before{display:block;font-size:32px;margin-bottom:6px}
+#aucun-monde::before{content:"🗺️"}
+#equipe-vide::before{content:"🥚"}
+#journal-vide::before{content:"📜"}
+#sac-vide::before{content:"🎒"}
+/* Création : cartes starters façon CF (.gate-card) */
+.starter-cartes{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin:8px 0 4px}
+.starter-carte{border:3px solid var(--bord);border-radius:16px;background:var(--carte2);padding:10px 6px;text-align:center;cursor:pointer;font:inherit;color:var(--txt);box-shadow:0 3px 0 var(--ombre);touch-action:manipulation}
+.starter-carte:active{transform:translateY(2px);box-shadow:none}
+.starter-carte img{width:72px;height:72px;object-fit:contain}
+.starter-carte .sn{font-weight:800;font-size:15px;line-height:1.2}
+.starter-carte .st{font-size:12px;color:var(--doux);font-weight:700}
+.starter-carte.sel{background:#fff3d6;border-color:var(--bord);box-shadow:0 3px 0 var(--ombre),inset 0 0 0 2px var(--acc)}
 </style>
 </head>
 <body>
 <div class="wrap">
-  <h1 class="logo">MONDES<br>&amp; SAISONS</h1>
-  <p class="sous">D&amp;D Pokémon — une campagne, neuf saisons, un héritage.</p>
+  <h1 class="logo">MONDES<br>&amp; SAISONS<span class="logo-sub">D&amp;D POKÉMON — NEUF SAISONS, UN HÉRITAGE</span></h1>
 
   <div id="haut">
     <span class="pastille" id="haut-monde">—</span>
@@ -220,6 +320,7 @@ body.ton-sombre .des-bloc{background:#241d45;color:#cfc6f2}
         <option value="4">Salamèche (n°4) — Feu</option>
         <option value="7">Carapuce (n°7) — Eau</option>
       </select>
+      <div class="starter-cartes" id="cr-starters"></div>
       <label for="cr-starter-surnom">Surnom du starter (optionnel)</label>
       <input type="text" id="cr-starter-surnom" placeholder="Ex. Volt" maxlength="30">
       <label>Région de la saison 1</label>
@@ -242,6 +343,20 @@ body.ton-sombre .des-bloc{background:#241d45;color:#cfc6f2}
 
   <!-- JOUER -->
   <section class="vue" id="vue-jouer">
+    <div class="hero" id="j-hero" style="display:none">
+      <div class="hero-chips">
+        <span class="hchip" id="hero-saison">—</span>
+        <span class="hchip" id="hero-horloge">—</span>
+        <span class="hchip" id="hero-argent">—</span>
+        <span class="hchip" id="hero-badges">—</span>
+      </div>
+      <div class="hero-titre" id="hero-titre">—</div>
+      <span class="lieu-pill" id="hero-lieu">—</span>
+      <div class="hero-scene">
+        <img class="hero-sprite" id="hero-sprite" alt="Pokémon de tête">
+        <div class="hero-hp" id="hero-hp"></div>
+      </div>
+    </div>
     <div class="carte">
       <h2>🎲 JOUER — TOUR <span id="j-tour">1</span></h2>
       <div class="etat-tour" id="j-etat">EN ATTENTE D'ANNONCE</div>
@@ -249,6 +364,11 @@ body.ton-sombre .des-bloc{background:#241d45;color:#cfc6f2}
       <textarea id="j-annonce" placeholder="Ex. Je sors de Bourg Palette et je prends la Route 1 vers Jadielle…"></textarea>
       <button class="btn btn-rouge" id="btn-envoyer" type="button">📣 Envoyer l'annonce</button>
       <p class="note">Mode B+ hybride : l'annonce passe le tour en « résolution en cours ». La résolution du MJ (Muse, dans le fil) s'importe ci-dessous au format JSON — elle fait foi pour tout l'état du monde.</p>
+      <div id="j-props" style="display:none">
+        <h3 class="props-titre">🎯 Le MJ te propose — rien que pour toi</h3>
+        <div id="j-props-liste"></div>
+        <p class="note" id="j-props-msg"></p>
+      </div>
     </div>
     <div class="carte">
       <h2>📥 IMPORTER UNE RÉSOLUTION</h2>
@@ -461,6 +581,7 @@ function nouvelEtat(dresseur, nomMonde, ton){
     saison: 1, region: "Kanto", tour: 1, jour: 1, minutes: 8 * 60,
     argent: 3000, badges: [], titres: [], saisonTerminee: false,
     etatTour: "attente_annonce", annonceEnCours: "",
+    propositions: [], propsSel: [],
     horlogeAffichage: null, idsAppliques: [],
     equipe: [], objets: [], journal: [], dexVus: [], dexCaptures: [],
     parcHeritage: []
@@ -507,7 +628,7 @@ function rendreAccueil(){
   l.forEach(en => {
     const m = chargerMonde(en.id); if (!m) return;
     const div = document.createElement("div"); div.className = "monde-ligne";
-    div.innerHTML = "<div class='infos'><b>" + ech(m.nom) + "</b><br><span class='note'>Dresseur : " + ech(m.dresseur) + " · Saison " + m.saison + " (" + ech(m.region) + ") · Tour " + m.tour + " · " + horlogeAffichage(m) + " · Badges " + m.badges.length + "/8 · Ton " + (m.ton === "sombre" ? "Sombre" : "Léger") + "</span></div>";
+    div.innerHTML = (m.equipe && m.equipe.length ? "<img class='mini' src='" + urlArtwork(m.equipe[0].espece) + "' alt=''>" : "") + "<div class='infos'><b>" + ech(m.nom) + "</b><br><span class='note'>Dresseur : " + ech(m.dresseur) + " · Saison " + m.saison + " (" + ech(m.region) + ") · Tour " + m.tour + " · " + horlogeAffichage(m) + " · Badges " + m.badges.length + "/8 · Ton " + (m.ton === "sombre" ? "Sombre" : "Léger") + "</span></div>";
     const b = document.createElement("button"); b.className = "btn btn-petit btn-jaune"; b.type = "button"; b.textContent = "▶ Ouvrir";
     b.addEventListener("click", () => { monde = m; sauver(); toutRendre(); montrerVue("jouer"); });
     div.appendChild(b); cont.appendChild(div);
@@ -536,6 +657,7 @@ function rendreJouer(){
   e.textContent = libelles[monde.etatTour] || monde.etatTour;
   e.className = "etat-tour" + (monde.etatTour === "resolution_en_cours" ? " resolution" : monde.etatTour === "resolu" ? " resolu" : "");
   $("#j-annonce").value = monde.annonceEnCours || "";
+  rendreHero(); rendreProps();
 }
 function rendreEquipe(){
   const cont = $("#liste-equipe"); cont.innerHTML = "";
@@ -676,6 +798,7 @@ $("#btn-envoyer").addEventListener("click", () => {
   const txt = $("#j-annonce").value.trim();
   if (!txt) return;
   monde.annonceEnCours = txt;
+  monde.propositions = []; monde.propsSel = [];   // les choix du MJ concernaient ce tour : consommés
   monde.etatTour = "resolution_en_cours";   // attente_annonce -> resolution_en_cours
   sauver(); rendreJouer(); rendreHaut();
 });
@@ -772,6 +895,10 @@ function appliquerResolution(res){
   monde.journal.push({ tour: res.tour, horloge: horlogeAffichage(monde),
     narration: res.narration, details: res.details_techniques || null, recompenses: eff.recompenses || [],
     effetsNonAppliques: nonAppliques });
+  /* Propositions du MJ pour le tour suivant (champ optionnel, rétrocompatible : absent = rien). */
+  monde.propositions = normaliserPropositions(res);
+  monde.propsSel = [];
+  if (monde.propositions.length) appliques.push("propositions du MJ pour le tour " + (res.tour + 1) + " : " + monde.propositions.length + " options déposées dans l'écran Jouer");
   if (res.id) monde.idsAppliques.push(res.id);
   /* (4) Machine d'état bouclée : resolu transitoire -> tour suivant en attente_annonce. */
   monde.tour = res.tour + 1;
@@ -960,6 +1087,143 @@ $("#btn-son").addEventListener("click", () => {
   $("#btn-son").textContent = sonActif ? "🔊 Son : ON" : "🔇 Son : OFF";
   if (sonActif) SONS.envoi();
 });
+
+/* ---------- Propositions du MJ (aide de choix, contrat v1.1) ----------
+   La résolution peut porter un champ "propositions" : par joueur, une
+   liste d'options pour le tour suivant. Version AXEL : couleurs et
+   marqueur affichés tels que fournis par le MJ (🟢 plus fidèle au
+   personnage, 🔴 meilleure pour l'histoire, 🔵 trait du personnage) —
+   l'appli ne génère JAMAIS ni couleur ni marqueur. Version JULIEN (et
+   tout autre joueur) : boutons neutres, couleurs et marqueurs ignorés,
+   aucune trace du système d'Axel. Sélection façon Chant & Festin :
+   2 choix max, dans l'ordre tapé, ajoutés à l'annonce (« Puis : »),
+   marqueurs retirés du texte envoyé. */
+const COULEURS_PROP = {"🔴":"rouge","🟢":"vert","🔵":"bleu","🟡":"jaune",rouge:"rouge",vert:"vert",bleu:"bleu",jaune:"jaune"};
+function estAxel(){ return !!monde && (monde.dresseur || "").trim().toLowerCase() === "axel"; }
+function normaliserPropositions(res){
+  const src = res ? res.propositions : null;
+  let items = null;
+  if (Array.isArray(src)) items = src;
+  else if (src && typeof src === "object"){
+    const cle = Object.keys(src).find(k => k.trim().toLowerCase() === (monde.dresseur || "").trim().toLowerCase());
+    if (cle) items = src[cle];
+    else if (Object.keys(src).length === 1) items = src[Object.keys(src)[0]];
+  }
+  if (!Array.isArray(items)) return [];
+  const out = [];
+  items.forEach(it => {
+    let texte = "", couleur = null, marqueur = null;
+    if (typeof it === "string"){
+      texte = it;
+      const m = texte.match(/^\s*([🔴🟢🔵🟡])\s*/u);
+      if (m){ couleur = COULEURS_PROP[m[1]] || null; if (m[1] === "🔵") marqueur = "🔵"; texte = texte.slice(m[0].length); }
+    } else if (it && typeof it === "object"){
+      texte = String(it.texte || it.text || "");
+      const cbrut = it.couleur != null ? String(it.couleur) : null;
+      if (cbrut && COULEURS_PROP[cbrut]) couleur = COULEURS_PROP[cbrut];
+      else if (cbrut && COULEURS_PROP[cbrut.toLowerCase()]) couleur = COULEURS_PROP[cbrut.toLowerCase()];
+      if (it.marqueur) marqueur = String(it.marqueur);
+      if (!marqueur && couleur === "bleu") marqueur = "🔵";
+    }
+    texte = texte.trim();
+    if (texte) out.push({texte, couleur, marqueur});
+  });
+  return out;
+}
+/* ---------- JOUER : carte d'état héros (façon CF .state + arène) ---------- */
+function rendreHero(){
+  const hero = $("#j-hero"); if (!hero) return;
+  if (!monde){ hero.style.display = "none"; return; }
+  hero.style.display = "block";
+  const s = SAISONS[monde.saison - 1] || SAISONS[0];
+  $("#hero-saison").textContent = "🗓️ Saison " + monde.saison + " — " + monde.region;
+  $("#hero-horloge").textContent = "🕐 " + horlogeAffichage(monde);
+  $("#hero-argent").textContent = "💰 " + fmtArgent(monde.argent);
+  $("#hero-badges").textContent = "🏅 Badges " + monde.badges.length + "/8";
+  $("#hero-titre").textContent = monde.dresseur + " · " + monde.nom;
+  $("#hero-lieu").textContent = "📍 " + monde.region + " — « " + s.histoire + " »";
+  const lead = monde.equipe[0], img = $("#hero-sprite"), hp = $("#hero-hp");
+  if (lead){
+    img.style.display = "block";
+    img.src = urlSprite(lead.espece, !!lead.shiny, false);
+    const pct = lead.pv_max > 0 ? Math.max(0, Math.min(100, lead.pv_actuels / lead.pv_max * 100)) : 0;
+    const cl = pct <= 25 ? "bas" : pct <= 50 ? "moy" : "";
+    hp.innerHTML = "<div class='hn'><span>" + ech(lead.surnom || nomEspece(lead.espece)) + (lead.shiny ? " ★" : "") + "</span><small>Niv. " + lead.niveau + "</small></div>" +
+      "<div class='barre-pv'><i class='" + cl + "' style='width:" + pct + "%'></i></div>" +
+      "<div class='pv'>PV " + lead.pv_actuels + " / " + lead.pv_max + "</div>";
+  } else {
+    img.style.display = "none";
+    hp.innerHTML = "<div class='hn'><span>Aucun Pokémon en tête</span></div><div class='pv'>L'équipe est vide pour l'instant.</div>";
+  }
+}
+function rendreProps(){
+  const bloc = $("#j-props"); if (!bloc) return;
+  const items = (monde && Array.isArray(monde.propositions)) ? monde.propositions : [];
+  const visible = !!monde && monde.etatTour === "attente_annonce" && items.length > 0;
+  bloc.style.display = visible ? "block" : "none";
+  if (!visible){ const l = $("#j-props-liste"); if (l) l.innerHTML = ""; return; }
+  if (!Array.isArray(monde.propsSel)) monde.propsSel = [];
+  const axel = estAxel();
+  const liste = $("#j-props-liste"); liste.innerHTML = "";
+  items.forEach((it, i) => {
+    const pos = monde.propsSel.indexOf(i);
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "sugg" + (pos >= 0 ? " sel" : "") + (axel && it.couleur ? " c-" + it.couleur : "");
+    let html = "";
+    if (axel && it.couleur) html += "<span class='dot " + it.couleur + "'></span>";
+    html += (pos >= 0 ? (pos + 1) + " · " : "") + ech(it.texte);
+    if (axel && it.marqueur) html += "<span class='mq'>" + ech(it.marqueur) + "</span>";
+    b.innerHTML = html;
+    b.addEventListener("click", () => basculerProp(i));
+    liste.appendChild(b);
+  });
+  $("#j-props-msg").textContent = monde.propsSel.length
+    ? "✔ " + monde.propsSel.length + " choix dans ton annonce — vérifie le texte ci-dessus, puis touche 📣 Envoyer l'annonce."
+    : "Touche jusqu'à 2 propositions, dans l'ordre où tu veux les jouer : elles s'ajoutent à ton annonce, l'une après l'autre. Retouche un choix actif pour le retirer — et tu peux toujours écrire librement.";
+}
+function basculerProp(i){
+  if (!monde || !Array.isArray(monde.propositions) || !monde.propositions[i]) return;
+  if (!Array.isArray(monde.propsSel)) monde.propsSel = [];
+  const ta = $("#j-annonce"), t = monde.propositions[i].texte;
+  const pos = monde.propsSel.indexOf(i);
+  if (pos >= 0){
+    monde.propsSel.splice(pos, 1);
+    ta.value = ta.value.replace("\nPuis : " + t, "").replace(t + "\nPuis : ", "").replace(t, "").trim();
+  } else {
+    if (monde.propsSel.length >= 2){ rendreProps(); const m = $("#j-props-msg"); if (m) m.textContent = "✋ 2 choix maximum — touche un choix actif pour le retirer."; return; }
+    monde.propsSel.push(i);
+    ta.value = ta.value.trim() ? ta.value.replace(/\s+$/, "") + "\nPuis : " + t : t;
+  }
+  monde.annonceEnCours = ta.value;
+  sauver(); rendreProps();
+}
+/* Brouillon d'annonce persistant : le texte survit aux changements d'écran. */
+$("#j-annonce").addEventListener("input", ev => { if (monde){ monde.annonceEnCours = ev.target.value; sauver(); } });
+
+/* ---------- Création : cartes starters (synchronisées avec le select) ---------- */
+const STARTERS_CARTES = [
+  {id:1, nom:"Bulbizarre", types:"Plante/Poison"},
+  {id:4, nom:"Salamèche", types:"Feu"},
+  {id:7, nom:"Carapuce", types:"Eau"}
+];
+(function construireCartesStarters(){
+  const cont = $("#cr-starters"), sel = $("#cr-starter");
+  if (!cont || !sel) return;
+  function majCartesStarters(){
+    cont.querySelectorAll(".starter-carte").forEach(c => c.classList.toggle("sel", c.dataset.id === sel.value));
+  }
+  STARTERS_CARTES.forEach(s => {
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "starter-carte"; b.dataset.id = s.id;
+    b.innerHTML = "<img src='" + urlArtwork(s.id) + "' alt='" + s.nom + "'><div class='sn'>" + s.nom + "</div><div class='st'>" + s.types + " · Niv. 5</div>";
+    b.addEventListener("click", () => { sel.value = String(s.id); majCartesStarters(); });
+    cont.appendChild(b);
+  });
+  sel.addEventListener("change", majCartesStarters);
+  sel.classList.add("masque");
+  majCartesStarters();
+})();
 
 /* ---------- Démarrage ---------- */
 chargerDonnees();
