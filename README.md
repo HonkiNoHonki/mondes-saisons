@@ -1,4 +1,4 @@
-# Mondes & Saisons — appli v1.2
+# Mondes & Saisons — appli v1.3
 
 Appli web statique (une seule page) de la méta-campagne D&D Pokémon
 « Mondes & Saisons » : 9 saisons (Kanto → Paldea) + Tournoi des Champions,
@@ -12,6 +12,12 @@ Festin, re-teintés aux couleurs de Mondes & Saisons : bleu nuit `#0e154e`
 choix du MJ** dans l'écran Jouer (champ `propositions`, voir plus bas).
 Aucun changement de format de sauvegarde : les mondes créés en v1 se
 chargent tels quels.
+
+**v1.3** : **liaison backend Supabase dédié** — l'annonce part toute
+seule et la résolution du MJ arrive toute seule, fini les copier-coller
+de JSON (voir « Liaison backend » plus bas). L'import manuel reste le
+repli. Tant que la config vaut le placeholder, aucun appel backend :
+comportement v1.2.1 strict.
 
 Design de référence : `../DESIGN.md`. Règles de jeu : la Bible de Kanto
 (`~/workspace/dnd-pokemon/REGLES-DURES.md`), inchangée.
@@ -42,8 +48,9 @@ shiny) via `raw.githubusercontent.com/PokeAPI/sprites`.
 ## Persistance
 
 `localStorage` : index des mondes sous `mondes-saisons-mondes`, un état par
-monde sous `mondes-saisons-monde-<id>`. Aucun backend, aucun Supabase,
-aucune clé API.
+monde sous `mondes-saisons-monde-<id>`. L'état reste la source locale ;
+la liaison backend (v1.3, ci-dessous) ne fait que transporter annonces
+et résolutions.
 
 ### Transfert de monde entre navigateurs (v1.2)
 
@@ -64,6 +71,51 @@ l'appli en écrit une copie de secours (clés suffixées `-secours`, index et
 mondes) avant toute autre écriture ; si l'index a disparu alors qu'une
 copie non vide existe, elle restaure depuis la copie et le signale. Et
 `sauverIndex` refuse d'écraser un index stocké non vide par une liste vide.
+
+## Liaison backend — résolutions automatiques (v1.3)
+
+Backend **Supabase dédié**, table `ms_tours` (`id`, `code`, `tour`,
+`annonce`, `etat_monde` jsonb, `statut` `en_attente|resolu`, `resolution`
+jsonb, `cree_le`, `resolu_le` ; unique `(code, tour)`), accès anon par
+REST (PostgREST) avec la clé anon publique.
+
+Configuration : deux constantes en tête du script de `index.html`,
+`MS_SUPABASE_URL` et `MS_SUPABASE_ANON`, livrées à `"A_REMPLACER"`.
+**Tant qu'elles valent le placeholder, l'appli ne fait aucun appel
+backend** et se comporte exactement comme la v1.2.1 (import manuel).
+
+Chaque monde porte un **`code`** de liaison (10 caractères, alphabet
+sans 0/O/1/I), généré à la création et stocké dans l'état du monde ;
+les mondes créés avant la v1.3 le reçoivent silencieusement à leur
+première ouverture (aucun autre champ touché). Le code s'affiche en
+petit dans l'écran Jouer (diagnostic). Il suit le monde lors d'un
+export/import (une copie réimportée avec collision d'id reçoit un
+nouveau code).
+
+Flux :
+
+- **Envoi** — à l'envoi de l'annonce, POST mono-ligne sur
+  `/rest/v1/ms_tours` : `{code, tour, annonce, etat_monde (snapshot
+  complet), statut: "en_attente"}`. Succès (ou 409 = ligne déjà là) →
+  `monde.liaisonEnvoyee = tour`. Échec réseau → rien ne casse : l'état
+  local reste « résolution en cours », un message discret signale
+  l'échec et l'import manuel reste possible. Si un tour attend sans
+  être parti (`liaisonEnvoyee !== tour`), l'envoi est retenté à
+  l'ouverture du monde et au retour au premier plan.
+- **Réception** — GET mono-ligne filtré
+  `?code=eq.…&tour=eq.…&select=resolution,statut` : à l'ouverture du
+  monde, au retour au premier plan (`visibilitychange`), par le bouton
+  « 🔄 Vérifier la résolution », et par un sondage espacé de **45 s**
+  uniquement tant que l'écran Jouer est affiché et le tour en attente
+  (arrêt dès l'application ou la sortie de l'écran). Une ligne
+  `resolu` avec résolution est appliquée par la fonction d'import
+  existante (`appliquerResolution`, mêmes gardes : idempotence par id,
+  cohérence du tour). **Aucun realtime, aucun polling rapide, aucun
+  rechargement global** — discipline réseau héritée de la leçon Kanto.
+
+Preuves : `tests/test-v13.js` (PostgREST simulé en mémoire, config
+factice injectée par le harnais ; le fichier livré reste en
+placeholder).
 
 ## Format de résolution (JSON importable, écran « Jouer »)
 

@@ -375,10 +375,12 @@ body.ton-sombre #aucun-monde,body.ton-sombre #equipe-vide,body.ton-sombre #journ
     <div class="carte">
       <h2>🎲 JOUER — TOUR <span id="j-tour">1</span></h2>
       <div class="etat-tour" id="j-etat">EN ATTENTE D'ANNONCE</div>
+      <p class="note" id="j-liaison" style="display:none"></p>
+      <button class="btn btn-petit btn-fantome" id="btn-verifier" type="button" style="display:none">🔄 Vérifier la résolution</button>
       <label for="j-annonce">Ton annonce (ce que fait ton dresseur)</label>
       <textarea id="j-annonce" placeholder="Ex. Je sors de Bourg Palette et je prends la Route 1 vers Jadielle…"></textarea>
       <button class="btn btn-rouge" id="btn-envoyer" type="button">📣 Envoyer l'annonce</button>
-      <p class="note">Mode B+ hybride : l'annonce passe le tour en « résolution en cours ». La résolution du MJ (Muse, dans le fil) s'importe ci-dessous au format JSON — elle fait foi pour tout l'état du monde.</p>
+      <p class="note">Mode B+ hybride : l'annonce passe le tour en « résolution en cours ». Si la liaison automatique est active, l'annonce part toute seule chez le MJ et sa résolution arrive ici toute seule ; sinon, la résolution du MJ (Muse, dans le fil) s'importe ci-dessous au format JSON — elle fait foi pour tout l'état du monde.</p>
       <div id="j-props" style="display:none">
         <h3 class="props-titre">🎯 Le MJ te propose — rien que pour toi</h3>
         <div id="j-props-liste"></div>
@@ -508,7 +510,7 @@ body.ton-sombre #aucun-monde,body.ton-sombre #equipe-vide,body.ton-sombre #journ
 <script>
 "use strict";
 /* ============================================================
-   MONDES & SAISONS v1.2 — appli statique, mode B+ hybride + SOLO.
+   MONDES & SAISONS v1.3 — appli statique, mode B+ hybride + SOLO.
    Les résolutions JSON importées font foi pour tout l'état.
    Règle d'or (§5b) : aucune donnée inventée côté affichage —
    un champ absent dans la résolution => l'effet ne joue pas.
@@ -522,7 +524,28 @@ body.ton-sombre #aucun-monde,body.ton-sombre #equipe-vide,body.ton-sombre #journ
    Filet de sécurité : copie « -secours » de l'index et des mondes
    rafraîchie à chaque démarrage, restauration automatique si l'index
    a disparu, et refus d'écraser un index non vide par une liste vide.
+   v1.3 : liaison backend Supabase dédié (table ms_tours) — l'annonce
+   part toute seule à l'envoi, la résolution arrive toute seule
+   (contrôle à l'ouverture du monde, au retour au premier plan, par
+   bouton manuel et par sondage espacé de 45 s ; requêtes mono-ligne
+   filtrées par code + tour, aucun realtime). Chaque monde porte un
+   « code » de liaison (10 caractères sans ambiguïté), attribué
+   silencieusement aux mondes créés avant la v1.3. Config placeholder
+   (« A_REMPLACER ») = aucun appel backend, import manuel seul,
+   comportement v1.2.1 strict.
    ============================================================ */
+
+/* ---------- Liaison backend (v1.3) : configuration ----------
+   Le parent injecte les vraies valeurs (URL du projet Supabase dédié
+   + clé anon publique) avant publication. */
+const MS_SUPABASE_URL = "https://ggqirneuubqkvhmdgeso.supabase.co";
+const MS_SUPABASE_ANON = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImdncWlybmV1dWJxa3ZobWRnZXNvIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY0NzU2NjMsImV4cCI6MjExMjA1MTY2M30.cf-6Ib-G6HLsBmMEyH1YVKL0N4KDDJ6t-nlx2LBWDxE";
+const MS_POLL_MS = 45000;
+function backendActif(){
+  return MS_SUPABASE_URL !== "A_REMPLACER" && MS_SUPABASE_ANON !== "A_REMPLACER" &&
+    /^https:\/\//.test(MS_SUPABASE_URL) && MS_SUPABASE_ANON.length > 10;
+}
+const MS_URL_TOURS = MS_SUPABASE_URL.replace(/\/+$/, "") + "/rest/v1/ms_tours";
 
 /* ---------- Constantes du design (verrouillées) ---------- */
 const SAISONS = [
@@ -659,7 +682,7 @@ function nouvelEtat(dresseur, nomMonde, ton){
     propositions: [], propsSel: [],
     horlogeAffichage: null, idsAppliques: [],
     equipe: [], objets: [], journal: [], dexVus: [], dexCaptures: [],
-    parcHeritage: []
+    parcHeritage: [], code: nouveauCodeMonde(), liaisonEnvoyee: null
   };
 }
 function horlogeAffichage(m){
@@ -677,6 +700,7 @@ function montrerVue(nom){
   const el = $("#vue-" + nom); if (el) el.classList.add("on");
   document.querySelectorAll("nav#barre button").forEach(b => b.classList.toggle("actif", b.dataset.vue === nom));
   window.scrollTo(0,0);
+  majPollingLiaison();   // v1.3 : le sondage de liaison ne vit que sur l'écran Jouer
 }
 document.querySelectorAll("nav#barre button").forEach(b => b.addEventListener("click", () => { montrerVue(b.dataset.vue); toutRendre(); }));
 
@@ -705,7 +729,7 @@ function rendreAccueil(){
     const div = document.createElement("div"); div.className = "monde-ligne";
     div.innerHTML = (m.equipe && m.equipe.length ? "<img class='mini' src='" + urlArtwork(m.equipe[0].espece) + "' alt=''>" : "") + "<div class='infos'><b>" + ech(m.nom) + "</b><br><span class='note'>Dresseur : " + ech(m.dresseur) + " · Saison " + m.saison + " (" + ech(m.region) + ") · Tour " + m.tour + " · " + horlogeAffichage(m) + " · Badges " + m.badges.length + "/8 · Ton " + (m.ton === "sombre" ? "Sombre" : "Léger") + "</span></div>";
     const b = document.createElement("button"); b.className = "btn btn-petit btn-jaune"; b.type = "button"; b.textContent = "▶ Ouvrir";
-    b.addEventListener("click", () => { monde = m; sauver(); toutRendre(); montrerVue("jouer"); });
+    b.addEventListener("click", () => { monde = m; assurerCodeMonde(monde); sauver(); toutRendre(); montrerVue("jouer"); tenterLiaison(); });
     const bx = document.createElement("button"); bx.className = "btn btn-petit btn-fantome"; bx.type = "button"; bx.textContent = "📤 Exporter";
     bx.addEventListener("click", () => exporterMonde(en.id));
     const bc = document.createElement("button"); bc.className = "btn btn-petit btn-fantome"; bc.type = "button"; bc.textContent = "📋 Copier";
@@ -738,6 +762,14 @@ function rendreJouer(){
   const libelles = {attente_annonce:"EN ATTENTE D'ANNONCE", resolution_en_cours:"⏳ RÉSOLUTION EN COURS", resolu:"✔ TOUR RÉSOLU"};
   e.textContent = libelles[monde.etatTour] || monde.etatTour;
   e.className = "etat-tour" + (monde.etatTour === "resolution_en_cours" ? " resolution" : monde.etatTour === "resolu" ? " resolu" : "");
+  /* v1.3 : ligne de liaison (code du monde, diagnostic — aucune action requise). */
+  const lj = $("#j-liaison");
+  if (lj){
+    lj.style.display = "block";
+    lj.textContent = "🔗 Code du monde : " + (monde.code || "—") + (liaisonInfo ? " · " + liaisonInfo : "");
+  }
+  const bv = $("#btn-verifier");
+  if (bv) bv.style.display = (backendActif() && monde.etatTour === "resolution_en_cours") ? "block" : "none";
   $("#j-annonce").value = monde.annonceEnCours || "";
   rendreHero(); rendreProps();
 }
@@ -972,7 +1004,11 @@ function validerEtNettoyerMonde(src){
     horlogeAffichage: typeof src.horlogeAffichage === "string" ? src.horlogeAffichage : null,
     idsAppliques: tabs.idsAppliques,
     equipe, objets: tabs.objets, journal: tabs.journal,
-    dexVus: tabs.dexVus, dexCaptures: tabs.dexCaptures, parcHeritage: tabs.parcHeritage
+    dexVus: tabs.dexVus, dexCaptures: tabs.dexCaptures, parcHeritage: tabs.parcHeritage,
+    /* v1.3 : le code de liaison suit le monde (la liaison backend le
+       retrouve dans le nouveau navigateur) ; généré s'il est absent. */
+    code: (typeof src.code === "string" && src.code.trim()) ? src.code : genererCodeMonde(),
+    liaisonEnvoyee: (typeof src.liaisonEnvoyee === "number") ? src.liaisonEnvoyee : null
   } };
 }
 function importerMondeDepuisTexte(texte){
@@ -997,6 +1033,7 @@ function importerMondeDepuisTexte(texte){
     let nouvelId = "m" + Date.now().toString(36) + "x" + Math.floor(Math.random() * 1679616).toString(36);
     while (chargerMonde(nouvelId) || idx.some(e => e.id === nouvelId)) nouvelId += "x";
     m.id = nouvelId;
+    m.code = nouveauCodeMonde();   // v1.3 : la copie est un monde indépendant — nouvelle liaison backend
   }
   try { localStorage.setItem(cleMonde(m.id), JSON.stringify(m)); }
   catch(e){ msgAccueil("err", "Import impossible : le stockage de ce navigateur a refusé l'écriture (" + e.message + ")."); return; }
@@ -1028,7 +1065,137 @@ $("#btn-envoyer").addEventListener("click", () => {
   monde.propositions = []; monde.propsSel = [];   // les choix du MJ concernaient ce tour : consommés
   monde.etatTour = "resolution_en_cours";   // attente_annonce -> resolution_en_cours
   sauver(); rendreJouer(); rendreHaut();
+  envoyerAnnonceBackend();   // v1.3 : transmission automatique si la liaison est configurée (sinon no-op)
 });
+
+/* ---------- Liaison backend Supabase (v1.3) ----------
+   Voir les constantes MS_SUPABASE_* en tête de script. Principes :
+   - config placeholder => backendActif() faux => AUCUN appel réseau
+     backend, comportement v1.2.1 strict (import manuel seul) ;
+   - envoi : POST mono-ligne sur ms_tours à l'envoi de l'annonce, avec
+     reprise automatique à l'ouverture du monde / au retour au premier
+     plan si l'envoi n'a pas abouti (monde.liaisonEnvoyee !== tour) ;
+   - réception : GET mono-ligne filtré (code + tour) à l'ouverture, au
+     retour au premier plan, via le bouton « Vérifier la résolution »
+     et par un sondage ESPACÉ (MS_POLL_MS = 45 s) uniquement tant que
+     l'écran Jouer est affiché et le tour en attente. Le sondage
+     s'arrête dès la résolution appliquée ou la sortie de l'écran.
+     Aucun realtime, aucun rechargement global (discipline réseau —
+     leçon Kanto : requêtes ciblées, jamais de polling rapide). */
+const ALPHABET_CODE = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";   // sans 0/O/1/I : aucun caractère ambigu
+let liaisonInfo = "";
+let liaisonTimer = null;
+let liaisonEnvoiEnCours = false, liaisonVerifEnCours = false;
+function genererCodeMonde(){
+  let c = "";
+  for (let i = 0; i < 10; i++) c += ALPHABET_CODE[Math.floor(Math.random() * ALPHABET_CODE.length)];
+  return c;
+}
+function nouveauCodeMonde(){
+  let c = genererCodeMonde(), essais = 0;
+  while (essais++ < 20 && indexMondes().some(en => { const m = chargerMonde(en.id); return m && m.code === c; })) c = genererCodeMonde();
+  return c;
+}
+/* Attribue silencieusement code + drapeau de liaison aux mondes créés
+   avant la v1.3 (à leur première ouverture) — aucun autre champ touché,
+   aucune perte, aucune migration visible. */
+function assurerCodeMonde(m){
+  if (!m) return;
+  let change = false;
+  if (typeof m.code !== "string" || !m.code){ m.code = nouveauCodeMonde(); change = true; }
+  if (m.liaisonEnvoyee === undefined){ m.liaisonEnvoyee = null; change = true; }
+  if (change){ try { localStorage.setItem(cleMonde(m.id), JSON.stringify(m)); } catch(e){} }
+}
+function entetesBackend(sup){
+  const h = { apikey: MS_SUPABASE_ANON, Authorization: "Bearer " + MS_SUPABASE_ANON };
+  if (sup) for (const k in sup) h[k] = sup[k];
+  return h;
+}
+async function envoyerAnnonceBackend(){
+  if (!backendActif() || !monde || monde.etatTour !== "resolution_en_cours") return;
+  if (monde.liaisonEnvoyee === monde.tour || liaisonEnvoiEnCours) return;
+  assurerCodeMonde(monde);
+  liaisonEnvoiEnCours = true;
+  const corps = { code: monde.code, tour: monde.tour, annonce: monde.annonceEnCours || "",
+    etat_monde: JSON.parse(JSON.stringify(monde)), statut: "en_attente" };
+  try {
+    const r = await fetch(MS_URL_TOURS, { method: "POST",
+      headers: entetesBackend({ "Content-Type": "application/json", Prefer: "return=minimal" }),
+      body: JSON.stringify(corps) });
+    if (r.ok || r.status === 409){   // 409 = ligne déjà présente (unique code+tour) : l'annonce EST partie
+      monde.liaisonEnvoyee = monde.tour; sauver();
+      liaisonInfo = "annonce transmise au MJ ✔ — la résolution arrivera ici toute seule.";
+    } else {
+      liaisonInfo = "⚠️ envoi automatique refusé (" + r.status + ") — la résolution pourra être importée manuellement ci-dessous.";
+    }
+  } catch(e){
+    liaisonInfo = "⚠️ envoi automatique impossible (réseau) — ta partie continue : la résolution pourra être importée manuellement ci-dessous.";
+  }
+  liaisonEnvoiEnCours = false;
+  rendreJouer(); majPollingLiaison();
+}
+async function verifierResolutionBackend(manuel){
+  if (!backendActif() || !monde || monde.etatTour !== "resolution_en_cours" || liaisonVerifEnCours) return;
+  assurerCodeMonde(monde);
+  const code = monde.code, tour = monde.tour;
+  if (!code) return;
+  liaisonVerifEnCours = true;
+  try {
+    const r = await fetch(MS_URL_TOURS + "?code=eq." + encodeURIComponent(code) + "&tour=eq." + tour + "&select=resolution,statut",
+      { headers: entetesBackend() });
+    if (!r.ok) throw new Error("HTTP " + r.status);
+    const lignes = await r.json();
+    const ligne = Array.isArray(lignes) ? lignes[0] : null;
+    if (ligne && ligne.statut === "resolu" && ligne.resolution){
+      /* Garde anti-course : n'appliquer que si le monde ouvert attend toujours CE tour. */
+      if (monde && monde.code === code && monde.tour === tour && monde.etatTour === "resolution_en_cours"){
+        arreterPollingLiaison();
+        try {
+          appliquerResolution(ligne.resolution);   // exactement comme un import manuel (mêmes gardes)
+          monde.liaisonEnvoyee = null; sauver();
+          liaisonInfo = "résolution reçue automatiquement ✔";
+          const ok = $("#j-ok");
+          if (ok){ ok.innerHTML = "✔ Résolution du tour " + tour + " reçue automatiquement et appliquée — voir le Journal."; ok.style.display = "block"; }
+        } catch(e){
+          liaisonInfo = "⚠️ résolution distante refusée : " + e.message + " — import manuel possible ci-dessous.";
+        }
+        rendreJouer();
+      }
+    } else if (manuel){
+      liaisonInfo = "pas encore de résolution pour ce tour — le MJ n'a pas encore répondu.";
+      rendreJouer();
+    }
+  } catch(e){
+    if (manuel){ liaisonInfo = "⚠️ vérification impossible (" + e.message + ") — réessaie plus tard, ou importe la résolution manuellement ci-dessous."; rendreJouer(); }
+  }
+  liaisonVerifEnCours = false;
+}
+/* Reprise à l'ouverture du monde / au retour au premier plan : si le
+   tour attend sa résolution et que l'annonce n'est jamais partie
+   (liaisonEnvoyee !== tour), on la (r)envoie — c'est le cas d'un tour
+   annoncé hors-ligne ou avant l'activation de la liaison. */
+function tenterLiaison(){
+  if (!backendActif() || !monde) return;
+  assurerCodeMonde(monde);
+  if (monde.etatTour !== "resolution_en_cours") return;
+  if (monde.liaisonEnvoyee !== monde.tour) envoyerAnnonceBackend();
+  verifierResolutionBackend(false);
+  majPollingLiaison();
+}
+function majPollingLiaison(){
+  const doit = backendActif() && !!monde && monde.etatTour === "resolution_en_cours" &&
+    !!$("#vue-jouer") && $("#vue-jouer").classList.contains("on");
+  if (doit && !liaisonTimer){
+    verifierResolutionBackend(false);   // contrôle immédiat à l'arrivée sur l'écran Jouer
+    liaisonTimer = setInterval(() => {
+      if (!backendActif() || !monde || monde.etatTour !== "resolution_en_cours" || !$("#vue-jouer").classList.contains("on")){ arreterPollingLiaison(); return; }
+      verifierResolutionBackend(false);
+    }, MS_POLL_MS);
+  } else if (!doit) arreterPollingLiaison();
+}
+function arreterPollingLiaison(){ if (liaisonTimer){ clearInterval(liaisonTimer); liaisonTimer = null; } }
+document.addEventListener("visibilitychange", () => { if (!document.hidden) tenterLiaison(); });
+$("#btn-verifier").addEventListener("click", () => verifierResolutionBackend(true));
 
 /* ---------- Import de résolution (contrat) ---------- */
 $("#j-fichier").addEventListener("change", ev => {
