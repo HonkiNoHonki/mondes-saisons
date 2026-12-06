@@ -149,6 +149,7 @@ Structure :
     "caracteres": [{"fiche": "Volt", "caractere": "Farceur"}],
     "niveaux": [{"fiche": "Volt", "niveau": 13, "nouvelle_attaque": "iron-tail", "evolution": null}],
     "captures": [{"espece": 19, "surnom": "Miette", "niveau": 10, "pv_max": 40, "pv_actuels": 22, "caractere": "Méfiant"}],
+    "retraits": [{"fiche": "Miette", "espece_dex": 19}],
     "dex_vus": [19, 25],
     "argent_delta": 450,
     "objets": [{"nom": "Potion", "delta": 1}],
@@ -157,6 +158,15 @@ Structure :
   }
 }
 ```
+
+### Effet `retraits` (v1.4.1)
+
+`"retraits": [{"fiche": "Piafabec", "espece_dex": 21}]` retire la fiche
+de l'équipe (relâcher, échange, correction d'une capture non choisie).
+`espece_dex` (optionnel) retire aussi l'espèce des **capturés** du dex ;
+les **vus** ne sont jamais touchés — le Pokémon a bien été rencontré.
+Combiné à `"objets": [{"nom": "Poké Ball", "delta": 2}]`, il permet
+d'annuler proprement une capture : fiche retirée, Balls restituées.
 
 ### Champ optionnel `combat_etat` (combat interactif, v1.4)
 

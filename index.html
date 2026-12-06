@@ -557,6 +557,9 @@ body.ton-sombre #aucun-monde,body.ton-sombre #equipe-vide,body.ton-sombre #journ
    Fuir. Chaque bouton envoie l'ordre comme une annonce ordinaire ;
    le MJ résout le round, l'appli rejoue le round puis réaffiche
    les boutons. Aucun choix de combat n'est fait à la place du joueur.
+   v1.4.1 : effet « retraits » dans les résolutions — retire une fiche
+   de l'équipe (et, si demandé, son espèce des capturés du dex) :
+   relâchers, échanges et corrections d'une capture non choisie.
    ============================================================ */
 
 /* ---------- Liaison backend (v1.3) : configuration ----------
@@ -1296,6 +1299,17 @@ function appliquerResolution(res){
     if (!monde.dexCaptures.includes(c.espece)) monde.dexCaptures.push(c.espece);
     if (!monde.dexVus.includes(c.espece)) monde.dexVus.push(c.espece);
     appliques.push("capture " + (c.surnom || nomEspece(c.espece)) + " (niv. " + c.niveau + ", PV " + (typeof c.pv_actuels === "number" ? c.pv_actuels : pvMax) + "/" + pvMax + ")");
+  });
+  /* v1.4.1 : retraits — retire une fiche de l'équipe (relâcher, échange,
+     correction). espece_dex (optionnel) retire aussi l'espèce des
+     capturés du dex ; les « vus » ne sont jamais touchés. */
+  (eff.retraits || []).forEach(r => {
+    const f = trouverFiche(r.fiche);
+    if (!f){ nonAppliques.push("retrait de \"" + r.fiche + "\" : aucune fiche de ce nom dans l'équipe — effet ignoré, rien n'a été inventé"); return; }
+    monde.equipe = monde.equipe.filter(x => x !== f);
+    if (monde.combat && monde.combat.actif === r.fiche) monde.combat.actif = null;
+    if (typeof r.espece_dex === "number") monde.dexCaptures = monde.dexCaptures.filter(id => id !== r.espece_dex);
+    appliques.push("retrait de " + (f.surnom || nomEspece(f.espece)) + " (l'équipe passe à " + monde.equipe.length + ")");
   });
   (eff.pv || []).forEach(p => {
     const f = trouverFiche(p.fiche);
