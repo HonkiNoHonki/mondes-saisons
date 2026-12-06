@@ -526,7 +526,7 @@ body.ton-sombre #aucun-monde,body.ton-sombre #equipe-vide,body.ton-sombre #journ
 <script>
 "use strict";
 /* ============================================================
-   MONDES & SAISONS v1.4 — appli statique, mode B+ hybride + SOLO.
+   MONDES & SAISONS v1.4.2 — appli statique, mode B+ hybride + SOLO.
    Les résolutions JSON importées font foi pour tout l'état.
    Règle d'or (§5b) : aucune donnée inventée côté affichage —
    un champ absent dans la résolution => l'effet ne joue pas.
@@ -1724,6 +1724,8 @@ function normaliserPropositions(res){
       const cbrut = it.couleur != null ? String(it.couleur) : null;
       if (cbrut && COULEURS_PROP[cbrut]) couleur = COULEURS_PROP[cbrut];
       else if (cbrut && COULEURS_PROP[cbrut.toLowerCase()]) couleur = COULEURS_PROP[cbrut.toLowerCase()];
+      /* v1.4.2 : tolérance — un champ « emoji » (🟢🔴🟡🔵) vaut couleur. */
+      if (!couleur && it.emoji && COULEURS_PROP[String(it.emoji)]) couleur = COULEURS_PROP[String(it.emoji)];
       if (it.marqueur) marqueur = String(it.marqueur);
       if (!marqueur && couleur === "bleu") marqueur = "🔵";
     }

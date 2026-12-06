@@ -210,6 +210,7 @@ Chant & Festin) :
 "propositions": {
   "Axel": [
     {"texte": "Explorer la Route 1…", "couleur": "vert"},
+    // Tolérance v1.4.2 : un champ "emoji" ("🟢", "🔴", "🟡", "🔵") vaut "couleur".
     {"texte": "Faire chanter Miette près des hautes herbes…", "couleur": "bleu", "marqueur": "🔵"},
     {"texte": "Forcer le passage de nuit…", "couleur": "rouge"},
     {"texte": "Défier tous les dresseurs de la Route 1…"}
