@@ -158,6 +158,38 @@ Structure :
 }
 ```
 
+### Champ optionnel `combat_etat` (combat interactif, v1.4)
+
+Depuis la v1.4, les combats se jouent **aux boutons, comme dans les
+jeux** : le MJ ne résout plus jamais un combat entier d'un bloc. La
+résolution d'ouverture pose l'état, chaque round est décidé par le
+joueur, la résolution de clôture l'efface.
+
+```json
+"combat_etat": {"debut": {"adversaire": {"espece": 21, "niveau": 6, "pv_max": 36},
+                          "actif": "Clafoutis", "sauvage": true, "lieu": "plaine"}}
+"combat_etat": {"maj": {"pv_adversaire": 30, "round": 2}}        // round suivant
+"combat_etat": {"maj": {"actif": null}}                          // actif K.O. : choix forcé
+"combat_etat": {"fin": "victoire"}                               // victoire|defaite|fuite|capture
+```
+
+- Le bloc `combat` d'ouverture ne contient que l'événement `entree`
+  (aucun dégât) ; chaque bloc `combat` de round ne contient que les
+  événements du round, avec `pv_actuels` de départ sur `joueur` /
+  `adversaire` pour que les barres du rejeu partent juste.
+- Pendant un combat, l'appli affiche les boutons : attaques du
+  Pokémon actif (learnset), **Poké Ball** (compteur réel du sac,
+  sauvage seulement), **Échanger**, **Fuir** (sauvage seulement).
+  Si l'actif est K.O. (`pv_actuels` 0 ou `actif: null`), seuls les
+  boutons d'échange s'affichent.
+- Chaque bouton envoie l'ordre comme une annonce ordinaire :
+  `⚔️ Combat — <Fiche> utilise <Attaque> (<slug>)` ·
+  `⚔️ Combat — Lancer une Poké Ball` ·
+  `⚔️ Combat — Échanger : <Fiche> entre au combat` ·
+  `⚔️ Combat — Fuir`.
+- L'état `monde.combat` suit le monde (export/import compris) et
+  voyage dans le snapshot `etat_monde` envoyé au backend.
+
 ### Champ optionnel `propositions` (aide de choix du MJ, v1.1)
 
 La résolution peut porter, pour le **tour suivant**, les propositions du

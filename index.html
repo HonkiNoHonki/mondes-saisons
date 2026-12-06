@@ -240,6 +240,13 @@ body.ton-sombre .des-bloc{background:#171d4d;color:#cfc6f2}
 #combat-bas{background:#fffef9;border-top:3px solid var(--bord);padding:13px 15px;color:#1d2a44}
 #combat-log{font-size:16.5px;font-weight:700;min-height:52px;line-height:1.45;border:3px dashed #b9c2e8;border-radius:12px;padding:10px 12px;background:#f7f9ff;margin-bottom:10px}
 #combat-bas .btn{margin-bottom:0}
+#combat-actions{display:none;margin-bottom:10px}
+#combat-actions.on{display:block}
+#ca-moves{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}
+#ca-boutons{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+#ca-switch{display:none;margin-top:8px;grid-template-columns:1fr;gap:8px}
+#ca-switch.on{display:grid}
+.ca-petit{display:block;font-size:11.5px;font-weight:400;opacity:.8}
 /* Badge plein écran */
 #vue-badge{position:fixed;inset:0;z-index:70;display:none;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 35%,#26307a,#070b31 78%);text-align:center;padding:20px}
 #vue-badge.on{display:flex}
@@ -377,6 +384,10 @@ body.ton-sombre #aucun-monde,body.ton-sombre #equipe-vide,body.ton-sombre #journ
       <div class="etat-tour" id="j-etat">EN ATTENTE D'ANNONCE</div>
       <p class="note" id="j-liaison" style="display:none"></p>
       <button class="btn btn-petit btn-fantome" id="btn-verifier" type="button" style="display:none">🔄 Vérifier la résolution</button>
+      <div id="j-combat-bandeau" style="display:none;background:#2b1055;border:2px solid #ffcb05;border-radius:12px;padding:10px 12px;margin:10px 0">
+        <div id="j-combat-texte" style="font-weight:700;color:#fff;margin-bottom:8px">⚔️ Combat en cours</div>
+        <button class="btn btn-rouge" id="btn-reprendre-combat" type="button">⚔️ Reprendre le combat</button>
+      </div>
       <label for="j-annonce">Ton annonce (ce que fait ton dresseur)</label>
       <textarea id="j-annonce" placeholder="Ex. Je sors de Bourg Palette et je prends la Route 1 vers Jadielle…"></textarea>
       <button class="btn btn-rouge" id="btn-envoyer" type="button">📣 Envoyer l'annonce</button>
@@ -479,6 +490,11 @@ body.ton-sombre #aucun-monde,body.ton-sombre #equipe-vide,body.ton-sombre #journ
   </div>
   <div id="combat-bas">
     <div id="combat-log">Le combat commence…</div>
+    <div id="combat-actions">
+      <div id="ca-moves"></div>
+      <div id="ca-boutons"></div>
+      <div id="ca-switch"></div>
+    </div>
     <button class="btn btn-rouge" id="btn-suite" type="button">Suite ▶</button>
     <button class="btn btn-fantome" id="btn-auto" type="button">⏩ Lecture auto : OFF</button>
     <button class="btn btn-fantome" id="btn-quitter-combat" type="button" style="display:none">Retour au jeu</button>
@@ -510,7 +526,7 @@ body.ton-sombre #aucun-monde,body.ton-sombre #equipe-vide,body.ton-sombre #journ
 <script>
 "use strict";
 /* ============================================================
-   MONDES & SAISONS v1.3 — appli statique, mode B+ hybride + SOLO.
+   MONDES & SAISONS v1.4 — appli statique, mode B+ hybride + SOLO.
    Les résolutions JSON importées font foi pour tout l'état.
    Règle d'or (§5b) : aucune donnée inventée côté affichage —
    un champ absent dans la résolution => l'effet ne joue pas.
@@ -533,6 +549,14 @@ body.ton-sombre #aucun-monde,body.ton-sombre #equipe-vide,body.ton-sombre #journ
    silencieusement aux mondes créés avant la v1.3. Config placeholder
    (« A_REMPLACER ») = aucun appel backend, import manuel seul,
    comportement v1.2.1 strict.
+   v1.4 : combat INTERACTIF, comme dans les jeux (demande d'Axel) —
+   l'état du combat vit dans monde.combat, posé par les résolutions
+   via le champ « combat_etat » (debut / maj / fin) ; l'écran de
+   combat affiche alors de vrais boutons : les attaques du Pokémon
+   actif, Poké Ball (compteur réel, sauvage seulement), Échanger,
+   Fuir. Chaque bouton envoie l'ordre comme une annonce ordinaire ;
+   le MJ résout le round, l'appli rejoue le round puis réaffiche
+   les boutons. Aucun choix de combat n'est fait à la place du joueur.
    ============================================================ */
 
 /* ---------- Liaison backend (v1.3) : configuration ----------
@@ -682,7 +706,8 @@ function nouvelEtat(dresseur, nomMonde, ton){
     propositions: [], propsSel: [],
     horlogeAffichage: null, idsAppliques: [],
     equipe: [], objets: [], journal: [], dexVus: [], dexCaptures: [],
-    parcHeritage: [], code: nouveauCodeMonde(), liaisonEnvoyee: null
+    parcHeritage: [], code: nouveauCodeMonde(), liaisonEnvoyee: null,
+    combat: null   /* v1.4 : combat interactif en cours (null = aucun) */
   };
 }
 function horlogeAffichage(m){
@@ -771,6 +796,14 @@ function rendreJouer(){
   const bv = $("#btn-verifier");
   if (bv) bv.style.display = (backendActif() && monde.etatTour === "resolution_en_cours") ? "block" : "none";
   $("#j-annonce").value = monde.annonceEnCours || "";
+  /* v1.4 : bandeau de reprise du combat interactif. */
+  const bd = $("#j-combat-bandeau");
+  if (bd){
+    if (monde.combat && monde.etatTour === "attente_annonce"){
+      bd.style.display = "block";
+      $("#j-combat-texte").textContent = "⚔️ Combat en cours — " + (monde.combat.adversaire.surnom || nomEspece(monde.combat.adversaire.espece)) + " niv. " + monde.combat.adversaire.niveau + " · PV " + monde.combat.adversaire.pv_actuels + "/" + monde.combat.adversaire.pv_max + " · Round " + (monde.combat.round || 1) + " — à toi de jouer !";
+    } else bd.style.display = "none";
+  }
   rendreHero(); rendreProps();
 }
 function rendreEquipe(){
@@ -1008,7 +1041,9 @@ function validerEtNettoyerMonde(src){
     /* v1.3 : le code de liaison suit le monde (la liaison backend le
        retrouve dans le nouveau navigateur) ; généré s'il est absent. */
     code: (typeof src.code === "string" && src.code.trim()) ? src.code : genererCodeMonde(),
-    liaisonEnvoyee: (typeof src.liaisonEnvoyee === "number") ? src.liaisonEnvoyee : null
+    liaisonEnvoyee: (typeof src.liaisonEnvoyee === "number") ? src.liaisonEnvoyee : null,
+    /* v1.4 : l'état de combat interactif suit le monde (validation légère). */
+    combat: (estObjet(src.combat) && estObjet(src.combat.adversaire)) ? src.combat : null
   } };
 }
 function importerMondeDepuisTexte(texte){
@@ -1057,15 +1092,20 @@ $("#btn-importer-texte").addEventListener("click", () => {
 });
 
 /* ---------- Tour : annonce ---------- */
-$("#btn-envoyer").addEventListener("click", () => {
-  if (!monde) return;
-  const txt = $("#j-annonce").value.trim();
-  if (!txt) return;
+/* Envoi d'une annonce (texte libre OU ordre de combat v1.4) : même
+   chemin pour les deux — l'annonce part au backend si la liaison est
+   active, l'état passe en « résolution en cours ». */
+function envoyerAnnonceTexte(txt){
+  if (!monde || !txt) return;
   monde.annonceEnCours = txt;
   monde.propositions = []; monde.propsSel = [];   // les choix du MJ concernaient ce tour : consommés
   monde.etatTour = "resolution_en_cours";   // attente_annonce -> resolution_en_cours
   sauver(); rendreJouer(); rendreHaut();
   envoyerAnnonceBackend();   // v1.3 : transmission automatique si la liaison est configurée (sinon no-op)
+}
+$("#btn-envoyer").addEventListener("click", () => {
+  if (!monde) return;
+  envoyerAnnonceTexte($("#j-annonce").value.trim());
 });
 
 /* ---------- Liaison backend Supabase (v1.3) ----------
@@ -1291,6 +1331,40 @@ function appliquerResolution(res){
     appliques.push("objet " + o.nom + " " + (o.delta >= 0 ? "+" : "") + o.delta);
   });
   if (eff.badge) appliques.push("badge " + eff.badge);
+  /* v1.4 : état du combat interactif (début / mise à jour / fin).
+     debut : {adversaire:{espece,niveau,pv_max,pv_actuels,shiny,surnom}, actif, sauvage, lieu}
+     maj   : {pv_adversaire?, adversaire?, actif?, round?} — actif null = choix forcé (K.O.)
+     fin   : "victoire" | "defaite" | "fuite" | "capture" — clôt le combat. */
+  if (res.combat_etat && typeof res.combat_etat === "object"){
+    const ce = res.combat_etat;
+    if (ce.debut && ce.debut.adversaire){
+      const a = ce.debut.adversaire;
+      monde.combat = {
+        adversaire: { espece: a.espece, niveau: a.niveau, pv_max: a.pv_max,
+          pv_actuels: (typeof a.pv_actuels === "number" ? a.pv_actuels : a.pv_max),
+          shiny: !!a.shiny, surnom: a.surnom || null },
+        actif: ce.debut.actif || null,
+        sauvage: ce.debut.sauvage !== false,
+        lieu: ce.debut.lieu || "plaine",
+        round: 1
+      };
+      appliques.push("combat interactif commencé : " + (a.surnom || nomEspece(a.espece)) + " niv. " + a.niveau);
+    } else if (ce.fin){
+      monde.combat = null;
+      appliques.push("combat interactif terminé : " + ce.fin);
+    } else if (ce.maj && monde.combat){
+      if (typeof ce.maj.pv_adversaire === "number") monde.combat.adversaire.pv_actuels = Math.max(0, ce.maj.pv_adversaire);
+      if (ce.maj.adversaire){
+        const a = ce.maj.adversaire;
+        monde.combat.adversaire = { espece: a.espece, niveau: a.niveau, pv_max: a.pv_max,
+          pv_actuels: (typeof a.pv_actuels === "number" ? a.pv_actuels : a.pv_max),
+          shiny: !!a.shiny, surnom: a.surnom || null };
+      }
+      if ("actif" in ce.maj) monde.combat.actif = ce.maj.actif;
+      if (typeof ce.maj.round === "number") monde.combat.round = ce.maj.round;
+      appliques.push("combat interactif : état mis à jour (round " + monde.combat.round + ")");
+    }
+  }
   /* Journal : narration + détails techniques + récompenses nominatives telles que déclarées. */
   monde.journal.push({ tour: res.tour, horloge: horlogeAffichage(monde),
     narration: res.narration, details: res.details_techniques || null, recompenses: eff.recompenses || [],
@@ -1341,7 +1415,8 @@ $("#btn-badge-ok").addEventListener("click", () => $("#vue-badge").classList.rem
 let combat = null; // {data, idx, auto, pvJ, pvA, timer}
 function lancerCombat(data, apres){
   combat = { data, idx: 0, auto: false, timer: null, apres: apres || null,
-    pvJ: data.joueur ? data.joueur.pv_max : 0, pvA: data.adversaire ? data.adversaire.pv_max : 0 };
+    pvJ: (data.joueur && typeof data.joueur.pv_actuels === "number") ? data.joueur.pv_actuels : (data.joueur ? data.joueur.pv_max : 0),
+    pvA: (data.adversaire && typeof data.adversaire.pv_actuels === "number") ? data.adversaire.pv_actuels : (data.adversaire ? data.adversaire.pv_max : 0) };
   const scene = $("#cb-scene");
   scene.className = "scene lieu-" + ((data.lieu || "plaine").replace(/[^a-z-]/g,"") || "plaine");
   if (!["plaine","grotte","foret","mer","arene","ville"].includes(data.lieu)) scene.className = "scene lieu-plaine";
@@ -1364,6 +1439,8 @@ function lancerCombat(data, apres){
   $("#cb-adv-coins").innerHTML = "<div class='ball'></div>";
   $("#btn-quitter-combat").style.display = "none";
   $("#btn-suite").style.display = "block";
+  $("#btn-auto").style.display = "";
+  const caInit = $("#combat-actions"); if (caInit) caInit.classList.remove("on");
   $("#combat-log").textContent = "Un " + nomEspece(data.adversaire.espece) + " sauvage apparaît ! … En avant, " + (data.joueur.surnom || nomEspece(data.joueur.espece)) + " !";
   SONS.envoi();
   $("#vue-combat").classList.add("on");
@@ -1467,6 +1544,10 @@ function terminerCombat(){
   if (combat.timer) clearTimeout(combat.timer);
   $("#btn-suite").style.display = "none";
   $("#btn-quitter-combat").style.display = "block";
+  /* v1.4 : si un combat interactif est toujours en cours, les boutons
+     d'action prennent le relais du rejeu — le joueur décide du round
+     suivant (attaque, Ball, échange, fuite). */
+  if (monde && monde.combat) afficherActionsCombat();
 }
 $("#btn-suite").addEventListener("click", etapeCombat);
 $("#btn-auto").addEventListener("click", () => {
@@ -1480,6 +1561,113 @@ $("#btn-quitter-combat").addEventListener("click", () => {
   const apres = combat ? combat.apres : null; combat = null;
   if (apres) apres();
 });
+
+/* ---------- Combat interactif (v1.4) ----------
+   L'état vit dans monde.combat (posé par les résolutions via
+   « combat_etat »). L'écran de combat affiche alors de VRAIS boutons,
+   comme dans les jeux : une attaque par bouton (learnset du Pokémon
+   actif), Poké Ball (compteur réel du sac, sauvage seulement), Échanger
+   et Fuir (sauvage seulement). Chaque bouton envoie l'ordre comme une
+   annonce ordinaire (même chemin backend) ; le MJ résout le round et
+   sa résolution revient par le même canal. Aucun dégât, aucun jet
+   côté appli : elle ne fait qu'afficher et transmettre les choix. */
+function ficheCombatActif(){
+  if (!monde || !monde.combat) return null;
+  return trouverFiche(monde.combat.actif);
+}
+function slugsAttaquesFiche(f){
+  const esp = especeParId(f.espece); if (!esp || !esp.learnset) return f.signature ? [f.signature] : [];
+  const slugs = esp.learnset.filter(l => l.niveau <= f.niveau).map(l => l.attaque);
+  const uniques = [...new Set(slugs)].slice(-4);
+  if (f.signature && !uniques.includes(f.signature)) uniques.push(f.signature);
+  return uniques;
+}
+function actionCombat(texte){
+  $("#vue-combat").classList.remove("on");
+  envoyerAnnonceTexte(texte);
+  montrerVue("jouer");
+}
+function afficherActionsCombat(){
+  const zone = $("#combat-actions"); if (!zone || !monde || !monde.combat) return;
+  const f = ficheCombatActif();
+  const force = !f || f.pv_actuels <= 0;   // K.O. de l'actif : choix du remplaçant, rien d'autre
+  const moves = $("#ca-moves"), bts = $("#ca-boutons"), sw = $("#ca-switch");
+  moves.innerHTML = ""; bts.innerHTML = ""; sw.innerHTML = ""; sw.classList.remove("on");
+  if (force){
+    logCombat((f ? (f.surnom || nomEspece(f.espece)) + " est K.O. !" : "Ton Pokémon est K.O. !") + " Choisis le prochain Pokémon.");
+  } else {
+    slugsAttaquesFiche(f).forEach(slug => {
+      const a = ATTAQUES[slug] || {};
+      const b = document.createElement("button"); b.type = "button"; b.className = "btn btn-rouge";
+      b.innerHTML = ech(a.nom_fr || slug) + "<span class='ca-petit'>" + ech(a.type || "") + (a.puissance ? " · Puiss. " + a.puissance : " · Statut") + (a.precision ? " · Préc. " + a.precision : "") + "</span>";
+      b.addEventListener("click", () => actionCombat("⚔️ Combat — " + (f.surnom || nomEspece(f.espece)) + " utilise " + (a.nom_fr || slug) + " (" + slug + ")"));
+      moves.appendChild(b);
+    });
+    const nbBalls = ((monde.objets.find(o => o.nom === "Poké Ball") || {}).quantite) || 0;
+    const bb = document.createElement("button"); bb.type = "button"; bb.className = "btn btn-jaune";
+    bb.textContent = "🎒 Poké Ball (×" + nbBalls + ")";
+    if (!monde.combat.sauvage){ bb.disabled = true; bb.title = "Impossible de capturer le Pokémon d'un dresseur"; }
+    else if (nbBalls <= 0){ bb.disabled = true; bb.title = "Plus de Poké Balls dans le sac"; }
+    bb.addEventListener("click", () => actionCombat("⚔️ Combat — Lancer une Poké Ball"));
+    bts.appendChild(bb);
+    const be = document.createElement("button"); be.type = "button"; be.className = "btn btn-fantome"; be.textContent = "🔄 Échanger";
+    be.addEventListener("click", () => { sw.classList.toggle("on"); });
+    bts.appendChild(be);
+    if (monde.combat.sauvage){
+      const bf = document.createElement("button"); bf.type = "button"; bf.className = "btn btn-fantome"; bf.textContent = "🏃 Fuir";
+      bf.addEventListener("click", () => actionCombat("⚔️ Combat — Fuir"));
+      bts.appendChild(bf);
+    }
+  }
+  monde.equipe.filter(x => x !== f).forEach(x => {
+    const b = document.createElement("button"); b.type = "button"; b.className = "btn btn-jaune";
+    b.textContent = (x.surnom || nomEspece(x.espece)) + " · Niv. " + x.niveau + " · PV " + x.pv_actuels + "/" + x.pv_max;
+    if (x.pv_actuels <= 0) b.disabled = true;
+    b.addEventListener("click", () => actionCombat("⚔️ Combat — Échanger : " + (x.surnom || nomEspece(x.espece)) + " entre au combat"));
+    sw.appendChild(b);
+  });
+  if (force) sw.classList.add("on");
+  zone.classList.add("on");
+}
+function ouvrirCombatInteractif(){
+  if (!monde || !monde.combat) return;
+  combat = null;   // aucun rejeu en cours : on affiche l'état persistant
+  const c = monde.combat, adv = c.adversaire;
+  const lieu = ["plaine","grotte","foret","mer","arene","ville"].includes(c.lieu) ? c.lieu : "plaine";
+  $("#cb-scene").className = "scene lieu-" + lieu;
+  $("#cb-adv-nom").textContent = (adv.surnom || nomEspece(adv.espece)) + (adv.shiny ? " ★" : "");
+  $("#cb-adv-niv").textContent = "Niv. " + adv.niveau;
+  const imgA = $("#cb-adv-img"); imgA.src = urlSprite(adv.espece, !!adv.shiny, false); imgA.className = "sprite adv";
+  const f = ficheCombatActif();
+  const imgJ = $("#cb-jou-img");
+  if (f){
+    $("#cb-jou-nom").textContent = (f.surnom || nomEspece(f.espece)) + (f.shiny ? " ★" : "");
+    $("#cb-jou-niv").textContent = "Niv. " + f.niveau;
+    imgJ.src = urlSprite(f.espece, !!f.shiny, true); imgJ.className = "sprite jou";
+  } else {
+    $("#cb-jou-nom").textContent = "—"; $("#cb-jou-niv").textContent = "";
+    imgJ.removeAttribute("src"); imgJ.className = "sprite jou";
+  }
+  $("#cb-adv-statut").textContent = ""; $("#cb-jou-statut").textContent = "";
+  const pA = adv.pv_max > 0 ? Math.max(0, adv.pv_actuels / adv.pv_max * 100) : 0;
+  const bA = $("#cb-adv-barre"); bA.style.width = pA + "%"; bA.className = pA <= 25 ? "bas" : pA <= 50 ? "moy" : "";
+  $("#cb-adv-pv").textContent = "PV " + Math.max(0, adv.pv_actuels) + " / " + adv.pv_max;
+  const bJ = $("#cb-jou-barre");
+  if (f){
+    const pJ = f.pv_max > 0 ? Math.max(0, f.pv_actuels / f.pv_max * 100) : 0;
+    bJ.style.width = pJ + "%"; bJ.className = pJ <= 25 ? "bas" : pJ <= 50 ? "moy" : "";
+    $("#cb-jou-pv").textContent = "PV " + Math.max(0, f.pv_actuels) + " / " + f.pv_max;
+  } else { bJ.style.width = "0%"; $("#cb-jou-pv").textContent = "PV —"; }
+  $("#cb-jou-coins").innerHTML = monde.equipe.slice(0, 6).map(x => "<div class='ball" + (x.pv_actuels <= 0 ? " ko" : "") + "'></div>").join("");
+  $("#cb-adv-coins").innerHTML = "<div class='ball'></div>";
+  $("#btn-suite").style.display = "none";
+  $("#btn-auto").style.display = "none";
+  $("#btn-quitter-combat").style.display = "block";
+  logCombat(f && f.pv_actuels > 0 ? ("Round " + (c.round || 1) + " — que doit faire " + (f.surnom || nomEspece(f.espece)) + " ?") : "Choisis le prochain Pokémon !");
+  $("#vue-combat").classList.add("on");
+  afficherActionsCombat();
+}
+$("#btn-reprendre-combat").addEventListener("click", ouvrirCombatInteractif);
 
 /* ---------- Son global ---------- */
 $("#btn-son").addEventListener("click", () => {
