@@ -200,6 +200,69 @@ joueur, la résolution de clôture l'efface.
 - L'état `monde.combat` suit le monde (export/import compris) et
   voyage dans le snapshot `etat_monde` envoyé au backend.
 
+### Combat autonome (v1.5) — le combat entier se joue dans l'appli
+
+Demande d'Axel (11 déc. 2026) : « un vrai combat comme dans les jeux
+vidéo, plutôt qu'un truc qui prend des plombes ». Si `debut` porte
+`"autonome": true`, l'appli résout **tout le combat en temps réel**
+avec les mécaniques de la campagne (Bible) — plus aucun aller-retour
+par round. Le mode v1.4 (ordres par annonce) reste le repli si
+`autonome` est absent.
+
+```json
+"combat_etat": {"debut": {"adversaire": {"espece": 95, "niveau": 12, "pv_max": 52,
+                            "caractere": "Farouche", "attaques_bonus": "rock-throw"},
+                          "actif": "Clafoutis", "sauvage": true, "lieu": "grotte",
+                          "autonome": true,
+                          "dresseur": "Pierre",
+                          "file": [{"espece": 74, "niveau": 12}],
+                          "lien": false, "caractere_capture": "Têtu",
+                          "mods_jets": {"equipe": 1}}}
+```
+
+- `file` : Pokémon restants d'un dresseur (envoyés un par un, à la
+  fin du round où le précédent tombe — jamais d'attaque gratuite à
+  l'entrée). `dresseur` : nom affiché. `attaques_bonus` : attaque
+  signature ajoutée au learnset (règle 14 des champions).
+- `caractere` (adversaire) / `caractere_capture` : caractère de
+  l'adversaire, et caractère que recevra la fiche **si capture** —
+  décidé par le MJ à la pose, invisible pour le joueur avant capture.
+- `lien` : un moment de lien a précédé la rencontre → **+1 sur le jet
+  de capture**, affiché dans le journal du round.
+- `mods_jets` : modificateurs de jets déclarés par le MJ pour CE
+  combat (`equipe`, `adversaire`, ou par fiche) — ex. médaillon Roche
+  en grotte : `{"equipe": 1}`.
+- Mécaniques appliquées par l'appli : dégâts ⌊puissance/10⌋ + dé de
+  niveau (d4 1–10, d6 11–20, d8 21+) ; seuil de précision
+  24 − précision/5 ; nette / partielle (÷2 après multiplicateurs) /
+  échec ; **20 naturel = critique ×2** (flats inclus) ; multiplicateurs
+  de types (table complète) ; ordre par priorité puis Vitesse ;
+  caractères (Farouche +2 à la 1re attaque, Têtu +2 sous la moitié des
+  PV, Héliotrope −2 en grotte) ; capture : seuil 12 − 3/2/1 selon les
+  PV restants (≤25 % / ≤50 % / ≤75 %), d20, la Ball occupe l'action et
+  passe avant l'attaque adverse ; échange : l'adversaire frappe
+  l'entrant ; remplacement après K.O. : entre en fin de round, sans
+  attaque ; fuite (sauvage) : auto si plus rapide, sinon d20 ≥ 10,
+  échec = attaque adverse.
+- Statuts (traduction Bible des stages) : auto-buffs à précision nulle
+  = réussite auto (Croissance +2 dégâts, plafond +6 ; Danse Lames +4 ;
+  Reflet/Hâte/Puissance…) ; statuts ciblés au jet de précision
+  (Vampigraine : drain ⌊PV max/8⌋ en fin de round ; Cage Éclair /
+  Para-Spore : paralysie — Vitesse ÷2 pour l'ordre et 1 chance sur 4
+  de perdre son action ; Poudre Dodo : 1–3 actions perdues ; Poudre Toxik : poison
+  ⌊PV max/8⌋ par round ; Jet de Sable / Rugissement / Grincement /
+  Armure… : ±2 par cran, plafond ±6). Les crans d'un Pokémon se
+  réinitialisent quand il quitte le combat ; paralysie, poison et
+  sommeil persistent. L'adversaire joue pour gagner (règle 10) :
+  statut utile tôt, sinon meilleure espérance de dégâts ; un sauvage
+  est moins optimal.
+- Fin du combat : l'appli envoie le **rapport comme annonce
+  ordinaire** (issue, rounds, participants et PV finaux, Balls
+  utilisées, déroulé round par round). Le MJ raconte ensuite et
+  applique la règle 11 (niveaux) par sa résolution, comme avant.
+  L'état complet du combat vit dans `monde.combat` : fermer l'appli
+  en plein combat ne perd rien, « Reprendre le combat » le réaffiche.
+
 ### Champ optionnel `propositions` (aide de choix du MJ, v1.1)
 
 La résolution peut porter, pour le **tour suivant**, les propositions du

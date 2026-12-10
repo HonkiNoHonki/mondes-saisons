@@ -526,7 +526,7 @@ body.ton-sombre #aucun-monde,body.ton-sombre #equipe-vide,body.ton-sombre #journ
 <script>
 "use strict";
 /* ============================================================
-   MONDES & SAISONS v1.4.2 — appli statique, mode B+ hybride + SOLO.
+   MONDES & SAISONS v1.5 — appli statique, mode B+ hybride + SOLO.
    Les résolutions JSON importées font foi pour tout l'état.
    Règle d'or (§5b) : aucune donnée inventée côté affichage —
    un champ absent dans la résolution => l'effet ne joue pas.
@@ -1363,6 +1363,28 @@ function appliquerResolution(res){
         round: 1
       };
       appliques.push("combat interactif commencé : " + (a.surnom || nomEspece(a.espece)) + " niv. " + a.niveau);
+      if (ce.debut.autonome){
+        const mc = monde.combat;
+        if (!mc.adversaire.pv_max){ mc.adversaire.pv_max = pvMaxReference(mc.adversaire.espece, mc.adversaire.niveau); mc.adversaire.pv_actuels = mc.adversaire.pv_max; }
+        if (ce.debut.adversaire.caractere) mc.adversaire.caractere = ce.debut.adversaire.caractere;
+        if (ce.debut.adversaire.attaques_bonus) mc.adversaire.signature = ce.debut.adversaire.attaques_bonus;
+        mc.autonome = true;
+        mc.dresseur = ce.debut.dresseur || null;
+        mc.lien = !!ce.debut.lien;
+        mc.caractere_capture = ce.debut.caractere_capture || null;
+        mc.mods_jets = ce.debut.mods_jets || {};
+        mc.file = (ce.debut.file || []).map(x => ({ espece: x.espece, niveau: x.niveau,
+          pv_max: x.pv_max || pvMaxReference(x.espece, x.niveau),
+          pv_actuels: (typeof x.pv_actuels === "number" ? x.pv_actuels : (x.pv_max || pvMaxReference(x.espece, x.niveau))),
+          shiny: !!x.shiny, surnom: x.surnom || null, caractere: x.caractere || null, signature: x.attaques_bonus || null }));
+        mc.etat_adv = etatCombattantNeuf();
+        mc.etats_jou = {};
+        mc.participants = []; mc.balles = 0; mc.rapport = [];
+        mc.attente_remplacement = false; mc.issue = null;
+        mc.desc_adversaire = (mc.adversaire.surnom || nomEspece(mc.adversaire.espece)) + " niv. " + mc.adversaire.niveau + (mc.file.length ? " (+" + mc.file.length + " en réserve)" : "");
+        const fa = trouverFiche(mc.actif); if (fa) mc.participants.push(cleFiche(fa));
+        appliques.push("combat AUTONOME (v1.5) : l'appli résout le combat en temps réel, le MJ racontera");
+      }
     } else if (ce.fin){
       monde.combat = null;
       appliques.push("combat interactif terminé : " + ce.fin);
@@ -1495,7 +1517,7 @@ function etapeCombat(){
       /* Raté visible : l'attaque passe à côté — aucun dégât inventé. */
       imgAtt.classList.remove("charge-jou","charge-adv"); void imgAtt.offsetWidth;
       imgAtt.classList.add(estJoueur ? "charge-jou" : "charge-adv");
-      logCombat(texte + " — Ça passe à côté ! Échec.");
+      logCombat(ev.texte || (texte + " — Ça passe à côté ! Échec."));
     } else {
       const critique = ev.critique === true && ev.de && ev.de.face === 20;   // 20 naturel = face du dé uniquement
       const categorie = atk ? atk.categorie : null;
@@ -1508,6 +1530,7 @@ function etapeCombat(){
         imgAtt.classList.add("aura"); setTimeout(() => imgAtt.classList.remove("aura"), 1700);
       }
       setTimeout(() => {
+        if (!combat) return;   // v1.5 : le rejeu a pu être refermé (vue interactive) avant ce délai
         imgCible.classList.remove("flash","tremble","tremble-fort"); void imgCible.offsetWidth;
         imgCible.classList.add("flash", critique ? "tremble-fort" : "tremble");
         SONS.touche(critique || (typeof ev.degats === "number" && ev.degats >= 15));
@@ -1519,6 +1542,7 @@ function etapeCombat(){
       texte += ev.resultat === "nette" ? " — NETTE !" : ev.resultat === "partielle" ? " — partielle." : " — touché.";
       if (critique) texte += " 💥 COUP CRITIQUE (20 naturel) !";
       if (typeof ev.degats === "number") texte += " " + ev.degats + " dégâts.";
+      if (ev.note) texte += " " + ev.note;
       logCombat(texte);
     }
   } else if (ev.kind === "statut"){
@@ -1527,19 +1551,30 @@ function etapeCombat(){
     (ev.camp === "joueur" ? imgJ : imgA).classList.add("aura");
     setTimeout(() => { imgJ.classList.remove("aura"); imgA.classList.remove("aura"); }, 1700);
     SONS.statut();
-    logCombat((ev.camp === "joueur" ? (d.joueur.surnom || nomEspece(d.joueur.espece)) : (d.adversaire.surnom || nomEspece(d.adversaire.espece))) + " : statut " + ev.statut + " " + ic);
+    logCombat(ev.texte || ((ev.camp === "joueur" ? (d.joueur.surnom || nomEspece(d.joueur.espece)) : (d.adversaire.surnom || nomEspece(d.adversaire.espece))) + " : statut " + ev.statut + " " + ic));
   } else if (ev.kind === "ko"){
     const img = ev.camp === "joueur" ? imgJ : imgA;
     img.classList.add("ko-anim"); SONS.ko();
     if (ev.camp === "joueur") combat.pvJ = 0; else combat.pvA = 0;
     majBarresCombat();
     logCombat((ev.camp === "joueur" ? (d.joueur.surnom || nomEspece(d.joueur.espece)) : (d.adversaire.surnom || nomEspece(d.adversaire.espece))) + " est K.O. !");
+  } else if (ev.kind === "info"){
+    logCombat(ev.texte || "");
+  } else if (ev.kind === "ball"){
+    lancerProjectile(true); SONS.envoi();
+    let texteB = "🎒 Poké Ball lancée !";
+    if (ev.de) texteB += " 🎲 " + ev.de.face + (ev.de.modificateur ? " + " + ev.de.modificateur : "") + " = " + ev.de.total + " (seuil " + ev.seuil + ")";
+    texteB += ev.capture ? " — elle oscille… elle ne bouge plus !" : " — il ressort !";
+    logCombat(texteB);
+  } else if (ev.kind === "capture"){
+    imgA.classList.add("ko-anim"); SONS.badge();
+    logCombat("🎉 Capturé ! " + (d.adversaire.surnom || nomEspece(d.adversaire.espece)) + " rejoint l'équipe !");
   } else if (ev.kind === "fin"){
     logCombat(ev.issue === "victoire" ? "🏆 Victoire !" : ev.issue === "defaite" ? "💥 Défaite…" : ev.issue === "fuite" ? "🏃 Fuite réussie." : "Fin du combat.");
     terminerCombat();
     return;
   }
-  if (combat && combat.auto) combat.timer = setTimeout(etapeCombat, 1500);
+  if (combat && combat.auto) combat.timer = setTimeout(etapeCombat, combat.delai || 1500);
   if (combat && combat.idx >= evs.length && !combat.auto) terminerCombat();
 }
 function lancerProjectile(depuisJoueur){
@@ -1561,7 +1596,7 @@ function terminerCombat(){
   /* v1.4 : si un combat interactif est toujours en cours, les boutons
      d'action prennent le relais du rejeu — le joueur décide du round
      suivant (attaque, Ball, échange, fuite). */
-  if (monde && monde.combat) afficherActionsCombat();
+  if (monde && monde.combat){ if (monde.combat.autonome) ouvrirCombatInteractif(); else afficherActionsCombat(); }
 }
 $("#btn-suite").addEventListener("click", etapeCombat);
 $("#btn-auto").addEventListener("click", () => {
@@ -1679,9 +1714,494 @@ function ouvrirCombatInteractif(){
   $("#btn-quitter-combat").style.display = "block";
   logCombat(f && f.pv_actuels > 0 ? ("Round " + (c.round || 1) + " — que doit faire " + (f.surnom || nomEspece(f.espece)) + " ?") : "Choisis le prochain Pokémon !");
   $("#vue-combat").classList.add("on");
-  afficherActionsCombat();
+  if (c.autonome) afficherActionsAuto(); else afficherActionsCombat();
 }
 $("#btn-reprendre-combat").addEventListener("click", ouvrirCombatInteractif);
+
+
+/* ---------- Combat autonome (v1.5) ----------
+   Demande d'Axel (11 déc. 2026) : un vrai combat comme dans les jeux
+   vidéo, entièrement dans l'appli, sans allers-retours dans le chat.
+   Le MJ pose la rencontre (combat_etat.debut avec "autonome": true,
+   équipe adverse complète, contexte) ; l'appli résout alors TOUT le
+   combat en temps réel avec les mécaniques de la CAMPAGNE (Bible) :
+   dégâts ⌊puissance/10⌋ + dé de niveau (d4 1–10, d6 11–20, d8 21+),
+   seuil de précision 24 − précision/5, nette / partielle (÷2 après
+   multiplicateurs) / échec, 20 naturel = critique (dégâts ×2, flats
+   inclus), multiplicateurs de types, ordre par la Vitesse (priorité
+   d'attaque d'abord), capture au seuil 12 − paliers de PV (d20),
+   caractères appliqués. À la fin, l'appli envoie le rapport du combat
+   comme annonce ordinaire : le MJ reprend la main pour raconter.
+   L'état complet vit dans monde.combat (persistant) : fermer l'appli
+   en plein combat ne perd rien. */
+const NORM_TYPE = t => String(t || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
+const TABLE_TYPES = {
+  normal:{roche:.5,spectre:0,acier:.5},
+  feu:{feu:.5,eau:.5,plante:2,glace:2,insecte:2,roche:.5,dragon:.5,acier:2},
+  eau:{feu:2,eau:.5,plante:.5,sol:2,roche:2,dragon:.5},
+  electrik:{eau:2,electrik:.5,plante:.5,sol:0,vol:2,dragon:.5},
+  plante:{feu:.5,eau:2,plante:.5,poison:.5,sol:2,vol:.5,insecte:.5,roche:2,dragon:.5,acier:.5},
+  glace:{feu:.5,eau:.5,plante:2,glace:.5,sol:2,vol:2,dragon:2,acier:.5},
+  combat:{normal:2,glace:2,poison:.5,vol:.5,psy:.5,insecte:.5,roche:2,spectre:0,tenebres:2,acier:2,fee:.5},
+  poison:{plante:2,poison:.5,sol:.5,roche:.5,spectre:.5,acier:0,fee:2},
+  sol:{feu:2,electrik:2,plante:.5,poison:2,vol:0,insecte:.5,roche:2,acier:2},
+  vol:{electrik:.5,plante:2,combat:2,insecte:2,roche:.5,acier:.5},
+  psy:{combat:2,poison:2,psy:.5,tenebres:0,acier:.5},
+  insecte:{feu:.5,plante:2,combat:.5,poison:.5,vol:.5,psy:2,spectre:.5,tenebres:2,acier:.5,fee:.5},
+  roche:{feu:2,glace:2,combat:.5,sol:.5,vol:2,insecte:2,acier:.5},
+  spectre:{normal:0,psy:2,spectre:2,tenebres:.5},
+  dragon:{dragon:2,acier:.5,fee:0},
+  tenebres:{combat:.5,psy:2,spectre:2,tenebres:.5,fee:.5},
+  acier:{feu:.5,eau:.5,electrik:.5,glace:2,roche:2,acier:.5,fee:2},
+  fee:{feu:.5,combat:2,poison:.5,dragon:2,tenebres:2,acier:.5}
+};
+function multiplicateurTypes(typeAtk, typesDef){
+  const t = TABLE_TYPES[NORM_TYPE(typeAtk)] || {};
+  return (typesDef || []).reduce((m, td) => m * (t[NORM_TYPE(td)] != null ? t[NORM_TYPE(td)] : 1), 1);
+}
+function etatCombattantNeuf(){
+  return { paralysie:false, sommeil:0, empoisonne:false, graine:false,
+    bonus_degats:0, malus_degats:0, bonus_degats_recus:0, malus_degats_recus:0,
+    malus_precision:0, evasion:0, crit_min:20, vitesse_x2:false, a_attaque:false };
+}
+function cleFiche(f){ return f.id || f.surnom || nomEspece(f.espece); }
+function etatJou(f){
+  const c = monde.combat; if (!c.etats_jou) c.etats_jou = {};
+  const k = cleFiche(f); if (!c.etats_jou[k]) c.etats_jou[k] = etatCombattantNeuf();
+  return c.etats_jou[k];
+}
+function deAuto(faces){ return 1 + Math.floor(Math.random() * faces); }
+function deDegats(niveau){ return niveau <= 10 ? 4 : niveau <= 20 ? 6 : 8; }
+function seuilAttaque(precision){ return 24 - Math.floor((precision == null ? 100 : precision) / 5); }
+function vitesseEspece(id){ const e = especeParId(id); return e && e.stats ? e.stats.vitesse : 50; }
+function vitesseCbt(cbt){
+  let v = vitesseEspece(cbt.espece);
+  if (cbt.etat.vitesse_x2) v *= 2;
+  if (cbt.etat.paralysie) v = Math.floor(v / 2);
+  return v;
+}
+function cbtJoueur(f){
+  return { cle: cleFiche(f), nom: f.surnom || nomEspece(f.espece), espece: f.espece, niveau: f.niveau,
+    pv_max: f.pv_max, fiche: f, etat: etatJou(f), camp: "joueur", caractere: f.caractere || null };
+}
+function cbtAdv(){
+  const a = monde.combat.adversaire;
+  return { cle: "adversaire", nom: a.surnom || nomEspece(a.espece), espece: a.espece, niveau: a.niveau,
+    pv_max: a.pv_max, fiche: null, etat: monde.combat.etat_adv, camp: "adversaire", caractere: a.caractere || null };
+}
+function pvCbt(c){ return c.fiche ? c.fiche.pv_actuels : monde.combat.adversaire.pv_actuels; }
+function fixerPvCbt(c, v){
+  v = Math.max(0, Math.min(c.pv_max, v));
+  if (c.fiche) c.fiche.pv_actuels = v; else monde.combat.adversaire.pv_actuels = v;
+}
+function bonusTraitCbt(c){
+  const car = c.caractere; if (!car) return 0;
+  if (car === "Farouche") return c.etat.a_attaque ? 0 : 2;
+  if (car === "Têtu") return pvCbt(c) * 2 < c.pv_max ? 2 : 0;
+  if (car === "Héliotrope") return monde.combat.lieu === "grotte" ? -2 : 0;
+  return 0;
+}
+function modJetCbt(att, def){
+  let m = Math.floor(att.niveau / 4) + bonusTraitCbt(att) - att.etat.malus_precision - def.etat.evasion;
+  const mj = monde.combat.mods_jets || {};
+  if (att.camp === "joueur") m += (mj.equipe || 0) + (mj[att.cle] || 0);
+  else m += (mj.adversaire || 0);
+  return m;
+}
+/* Effets des attaques de statut (traduction Bible des stages des jeux :
+   ±2 par cran, plafond ±6 ; les auto-buffs à précision nulle réussissent
+   toujours, comme Croissance l'a établi). Renvoie le texte d'effet ou null. */
+function appliquerEffetStatut(slug, att, def){
+  const eA = att.etat, eD = def.etat;
+  switch(slug){
+    case "growth": eA.bonus_degats = Math.min(6, eA.bonus_degats + 2); return "ses dégâts montent de 2 (total +" + eA.bonus_degats + ")";
+    case "swords-dance": eA.bonus_degats = Math.min(6, eA.bonus_degats + 4); return "ses dégâts montent de 4 (total +" + eA.bonus_degats + ")";
+    case "leech-seed": if (eD.graine) return null; eD.graine = true; return def.nom + " est ensemencé (Vampigraine)";
+    case "thunder-wave": case "stun-spore": if (eD.paralysie) return null; eD.paralysie = true; return def.nom + " est paralysé";
+    case "poison-powder": if (eD.empoisonne) return null; eD.empoisonne = true; return def.nom + " est empoisonné";
+    case "sleep-powder": if (eD.sommeil > 0) return null; eD.sommeil = deAuto(3); return def.nom + " s'endort";
+    case "sand-attack": eD.malus_precision = Math.min(6, eD.malus_precision + 2); return "la précision de " + def.nom + " baisse de 2";
+    case "growl": eD.malus_degats = Math.min(6, eD.malus_degats + 2); return "les dégâts de " + def.nom + " baissent de 2";
+    case "leer": case "tail-whip": eD.bonus_degats_recus = Math.min(6, eD.bonus_degats_recus + 2); return def.nom + " encaissera 2 dégâts de plus";
+    case "screech": eD.bonus_degats_recus = Math.min(6, eD.bonus_degats_recus + 4); return def.nom + " encaissera 4 dégâts de plus";
+    case "harden": case "defense-curl": case "withdraw": case "barrier": eA.malus_degats_recus = Math.min(6, eA.malus_degats_recus + 2); return att.nom + " encaissera 2 dégâts de moins";
+    case "amnesia": eA.malus_degats_recus = Math.min(6, eA.malus_degats_recus + 4); return att.nom + " encaissera 4 dégâts de moins";
+    case "double-team": eA.evasion = Math.min(6, eA.evasion + 2); return att.nom + " devient plus dur à toucher";
+    case "agility": if (eA.vitesse_x2) return null; eA.vitesse_x2 = true; return "la vitesse de " + att.nom + " double";
+    case "focus-energy": if (eA.crit_min <= 19) return null; eA.crit_min = 19; return att.nom + " se concentre (critiques dès 19)";
+    default: return null;
+  }
+}
+function statutUtilePour(slug, att, def){
+  const eA = att.etat, eD = def.etat;
+  switch(slug){
+    case "growth": case "swords-dance": return eA.bonus_degats < 6;
+    case "leech-seed": return !eD.graine;
+    case "thunder-wave": case "stun-spore": return !eD.paralysie;
+    case "poison-powder": return !eD.empoisonne;
+    case "sleep-powder": return eD.sommeil <= 0;
+    case "sand-attack": return eD.malus_precision < 6;
+    case "growl": return eD.malus_degats < 6;
+    case "leer": case "tail-whip": case "screech": return eD.bonus_degats_recus < 6;
+    case "harden": case "defense-curl": case "withdraw": case "barrier": case "amnesia": return eA.malus_degats_recus < 6;
+    case "double-team": return eA.evasion < 6;
+    case "agility": return !eA.vitesse_x2;
+    case "focus-energy": return eA.crit_min > 19;
+    default: return false;
+  }
+}
+/* L'adversaire joue pour gagner (règle 10) : statut utile tôt, sinon
+   meilleure espérance de dégâts. Un sauvage est moins optimal. */
+function choixAttaqueAdv(){
+  const adv = cbtAdv(), jou = cbtJoueur(ficheCombatActif());
+  const a = monde.combat.adversaire;
+  const slugs = slugsAttaquesFiche({ espece: a.espece, niveau: a.niveau, signature: a.signature || null });
+  const statuts = slugs.filter(s => (ATTAQUES[s] || {}).categorie === "statut" && statutUtilePour(s, adv, jou));
+  const degats = slugs.filter(s => (ATTAQUES[s] || {}).categorie !== "statut");
+  const pStatut = monde.combat.round <= 2 ? (monde.combat.sauvage ? .35 : .7) : .15;
+  if (statuts.length && Math.random() < pStatut) return statuts[0];
+  if (!degats.length) return slugs[0];
+  if (monde.combat.sauvage && Math.random() < .3) return degats[Math.floor(Math.random() * degats.length)];
+  const espJ = especeParId(jou.espece), typesJ = espJ ? espJ.types : [];
+  let meilleur = degats[0], scoreMax = -1;
+  degats.forEach(s => {
+    const at = ATTAQUES[s]; if (!at || !at.puissance) return;
+    const score = at.puissance * multiplicateurTypes(at.type, typesJ) * ((at.precision == null ? 100 : at.precision) / 100);
+    if (score > scoreMax){ scoreMax = score; meilleur = s; }
+  });
+  return meilleur;
+}
+/* Résout UNE action d'attaque (ou de statut) d'un combattant contre
+   l'autre. Pousse les événements de rejeu dans evs, met à jour l'état
+   réel immédiatement, renvoie true si l'action a eu lieu. */
+function resoudreActionCbt(att, def, slug, evs){
+  const atk = ATTAQUES[slug] || { nom_fr: slug, categorie: "physique", puissance: 40, precision: 100, type: "Normal" };
+  const nomAtk = atk.nom_fr || slug;
+  if (att.etat.sommeil > 0){
+    att.etat.sommeil--;
+    evs.push({ kind: "info", texte: att.nom + " dort profondément… 💤" + (att.etat.sommeil <= 0 ? " Il se réveille !" : "") });
+    return false;
+  }
+  if (att.etat.paralysie && deAuto(4) === 1){
+    evs.push({ kind: "info", texte: att.nom + " est paralysé — il ne peut pas bouger ! ⚡" });
+    return false;
+  }
+  if (atk.categorie === "statut"){
+    if (atk.precision == null){
+      const txt = appliquerEffetStatut(slug, att, def);
+      evs.push({ kind: "statut", camp: att.camp, statut: "croissance", texte: att.nom + " utilise " + nomAtk + " !" + (txt ? " — " + txt + "." : " — sans effet notable.") });
+      return true;
+    }
+    const faceS = deAuto(20), modS = modJetCbt(att, def), totS = faceS + modS, seuilS = seuilAttaque(atk.precision);
+    if (totS >= seuilS){
+      const txt = appliquerEffetStatut(slug, att, def);
+      evs.push({ kind: "statut", camp: att.camp, statut: slug === "thunder-wave" || slug === "stun-spore" ? "paralysie" : slug === "sleep-powder" ? "sommeil" : slug === "poison-powder" ? "poison" : "croissance",
+        texte: att.nom + " utilise " + nomAtk + " ! 🎲 " + faceS + (modS ? " + " + modS : "") + " = " + totS + " (seuil " + seuilS + ") — " + (txt || "sans effet notable") + "." });
+    } else {
+      evs.push({ kind: "info", texte: att.nom + " utilise " + nomAtk + " ! 🎲 " + faceS + (modS ? " + " + modS : "") + " = " + totS + " (seuil " + seuilS + ") — ça échoue." });
+    }
+    return true;
+  }
+  /* Attaque de dégâts */
+  att.etat.a_attaque = true;
+  const face = deAuto(20), mod = modJetCbt(att, def), total = face + mod, seuil = seuilAttaque(atk.precision);
+  const espD = especeParId(def.espece), mult = multiplicateurTypes(atk.type, espD ? espD.types : []);
+  let resultat = "echec", deg = 0;
+  const critique = face >= att.etat.crit_min;
+  if (mult === 0){
+    evs.push({ kind: "attaque", attaque: slug, camp: att.camp, critique: false, de: { face, modificateur: mod, total }, degats: 0, pv_cible_apres: pvCbt(def), resultat: "echec", seuil,
+      texte: att.nom + " utilise " + nomAtk + " ! — Aucun effet sur " + def.nom + " (immunité de type)." });
+    return true;
+  }
+  if (total >= seuil) resultat = "nette"; else if (total >= seuil - 3) resultat = "partielle";
+  if (resultat !== "echec"){
+    let brut = Math.floor((atk.puissance || 0) / 10) + deAuto(deDegats(att.niveau));
+    let d = brut * mult;
+    if (resultat === "partielle") d = Math.floor(d / 2);
+    d = Math.floor(d) + att.etat.bonus_degats - att.etat.malus_degats + def.etat.bonus_degats_recus - def.etat.malus_degats_recus;
+    deg = Math.max(1, d);
+    if (critique) deg *= 2;
+  }
+  const apres = Math.max(0, pvCbt(def) - deg);
+  fixerPvCbt(def, apres);
+  evs.push({ kind: "attaque", attaque: slug, camp: att.camp, critique, de: { face, modificateur: mod, total }, degats: deg, pv_cible_apres: apres, resultat, seuil,
+    note: critique && face !== 20 ? "💥 Coup critique !" : null });
+  if (apres <= 0) evs.push({ kind: "ko", camp: def.camp });
+  return true;
+}
+/* Drains de fin de round : Vampigraine et poison (⌊PV max / 8⌋). */
+function drainsFinDeRound(evs){
+  const jou = cbtJoueur(ficheCombatActif()), adv = cbtAdv();
+  [adv, jou].forEach(c => {
+    if (pvCbt(c) <= 0) return;
+    const autre = c === adv ? jou : adv;
+    if (c.etat.graine){
+      const d = Math.max(1, Math.floor(c.pv_max / 8));
+      fixerPvCbt(c, Math.max(0, pvCbt(c) - d));
+      if (pvCbt(autre) > 0) fixerPvCbt(autre, Math.min(autre.pv_max, pvCbt(autre) + d));
+      evs.push({ kind: "info", texte: "🌱 Vampigraine draine " + d + " PV de " + c.nom + (pvCbt(autre) > 0 ? " vers " + autre.nom : "") + "." });
+      if (pvCbt(c) <= 0) evs.push({ kind: "ko", camp: c.camp });
+    }
+    if (pvCbt(c) > 0 && c.etat.empoisonne){
+      const d = Math.max(1, Math.floor(c.pv_max / 8));
+      fixerPvCbt(c, Math.max(0, pvCbt(c) - d));
+      evs.push({ kind: "info", texte: "☠️ Le poison ronge " + c.nom + " : " + d + " PV perdus." });
+      if (pvCbt(c) <= 0) evs.push({ kind: "ko", camp: c.camp });
+    }
+  });
+}
+function reinitialiserModsFiche(f){
+  const e = etatJou(f);
+  e.bonus_degats = 0; e.malus_degats = 0; e.bonus_degats_recus = 0; e.malus_degats_recus = 0;
+  e.malus_precision = 0; e.evasion = 0; e.crit_min = 20; e.vitesse_x2 = false; e.graine = false;
+}
+function noterParticipant(f){
+  const c = monde.combat, k = cleFiche(f);
+  if (!c.participants.includes(k)) c.participants.push(k);
+}
+function ligneRapport(t){ monde.combat.rapport.push(t); }
+/* Vérifie les fins possibles après un round résolu. Renvoie true si le
+   combat est terminé (issue posée) ou en attente de remplacement. */
+function verifierFinCombat(evs){
+  const c = monde.combat, adv = c.adversaire;
+  if (adv.pv_actuels <= 0){
+    if (c.file && c.file.length){
+      const suiv = c.file.shift();
+      c.adversaire = suiv; c.etat_adv = etatCombattantNeuf();
+      evs.push({ kind: "info", texte: (c.dresseur ? c.dresseur : "L'adversaire") + " envoie " + (suiv.surnom || nomEspece(suiv.espece)) + " (niv. " + suiv.niveau + ") !" });
+      return false;
+    }
+    c.issue = "victoire"; return true;
+  }
+  const f = ficheCombatActif();
+  if (!f || f.pv_actuels <= 0){
+    if (monde.equipe.some(x => x.pv_actuels > 0)){ c.attente_remplacement = true; return true; }
+    c.issue = "defaite"; return true;
+  }
+  return false;
+}
+/* Joue le rejeu d'un round puis rend la main (afficherActionsAuto via
+   ouvrirCombatInteractif, branché dans terminerCombat). */
+function jouerRejeuRound(evs, data, roundJoue){
+  sauver();
+  lancerCombat(data, null);
+  if (combat){ combat.delai = 800; combat.auto = true; logCombat("⚔️ Round " + roundJoue + "…"); setTimeout(etapeCombat, 350); }
+}
+function blocRejeu(evs, jouFiche, advObj){
+  return { adversaire: { espece: advObj.espece, niveau: advObj.niveau, pv_actuels: advObj.pv_depart, pv_max: advObj.pv_max, shiny: !!advObj.shiny, surnom: advObj.surnom || null },
+    joueur: { espece: jouFiche.espece, niveau: jouFiche.niveau, pv_actuels: jouFiche.pv_depart, pv_max: jouFiche.pv_max, shiny: !!jouFiche.shiny, surnom: jouFiche.surnom || null, fiche: cleFiche(jouFiche) },
+    lieu: monde.combat.lieu, evenements: evs };
+}
+function instantanes(){
+  const f = ficheCombatActif(), a = monde.combat.adversaire;
+  return { f, a, fDepart: f ? f.pv_actuels : 0, aDepart: a.pv_actuels };
+}
+/* ----- Les quatre actions du joueur, résolues localement ----- */
+function actionAutoAttaque(slug){
+  const c = monde.combat; if (!c || c.issue || c.attente_remplacement) return;
+  const roundJoue = c.round;
+  const { f, a, fDepart, aDepart } = instantanes(); if (!f) return;
+  const evs = [{ kind: "entree" }];
+  const jou = cbtJoueur(f), adv = cbtAdv();
+  const slugAdv = choixAttaqueAdv();
+  const atkJ = ATTAQUES[slug] || {}, atkA = ATTAQUES[slugAdv] || {};
+  const prioJ = atkJ.priorite || 0, prioA = atkA.priorite || 0;
+  let joueurDabord;
+  if (prioJ !== prioA) joueurDabord = prioJ > prioA;
+  else joueurDabord = vitesseCbt(jou) >= vitesseCbt(adv);
+  const ordre = joueurDabord ? [[jou, adv, slug], [adv, jou, slugAdv]] : [[adv, jou, slugAdv], [jou, adv, slug]];
+  for (const [att, def, s] of ordre){
+    if (pvCbt(att) <= 0 || pvCbt(def) <= 0) break;
+    resoudreActionCbt(att, def, s, evs);
+    if (pvCbt(def) <= 0) break;
+  }
+  drainsFinDeRound(evs);
+  ligneRapport("R" + c.round + " : " + resumerRound(f, a));
+  const fini = verifierFinCombat(evs);
+  if (!fini) c.round++;
+  jouerRejeuRound(evs, blocRejeu(evs, { espece: f.espece, niveau: f.niveau, pv_max: f.pv_max, shiny: f.shiny, surnom: f.surnom, pv_depart: fDepart, id: f.id }, { espece: a.espece, niveau: a.niveau, pv_max: a.pv_max, shiny: a.shiny, surnom: a.surnom, pv_depart: aDepart }), roundJoue);
+}
+function actionAutoBall(){
+  const c = monde.combat; if (!c || c.issue || c.attente_remplacement || !c.sauvage) return;
+  const roundJoue = c.round;
+  const entree = monde.objets.find(o => o.nom === "Poké Ball");
+  if (!entree || entree.quantite <= 0) return;
+  const { f, a, fDepart, aDepart } = instantanes(); if (!f) return;
+  entree.quantite--; if (entree.quantite <= 0) monde.objets = monde.objets.filter(o => o !== entree);
+  c.balles++;
+  const evs = [{ kind: "entree" }];
+  const pct = a.pv_actuels / a.pv_max;
+  const seuil = 12 - (pct <= .25 ? 3 : pct <= .5 ? 2 : pct <= .75 ? 1 : 0);
+  const face = deAuto(20), bonus = c.lien ? 1 : 0, total = face + bonus;
+  const reussite = total >= seuil;
+  evs.push({ kind: "ball", camp: "joueur", de: { face, modificateur: bonus, total }, seuil, capture: reussite });
+  if (reussite){
+    evs.push({ kind: "capture", camp: "adversaire" });
+    const pvMax = pvMaxReference(a.espece, a.niveau);
+    const nouvelle = { id: nomEspece(a.espece), espece: a.espece, surnom: null, niveau: a.niveau,
+      pv_max: pvMax, pv_actuels: Math.min(a.pv_actuels, pvMax), shiny: !!a.shiny,
+      caractere: c.caractere_capture || null, statut: null, signature: null };
+    monde.equipe.push(nouvelle);
+    if (!monde.dexCaptures.includes(a.espece)) monde.dexCaptures.push(a.espece);
+    if (!monde.dexVus.includes(a.espece)) monde.dexVus.push(a.espece);
+    ligneRapport("R" + c.round + " : Poké Ball 🎲 " + face + (bonus ? " +1 (lien)" : "") + " = " + total + " (seuil " + seuil + ") — CAPTURÉ : " + nomEspece(a.espece) + " niv. " + a.niveau + " rejoint l'équipe.");
+    c.issue = "capture";
+  } else {
+    ligneRapport("R" + c.round + " : Poké Ball 🎲 " + face + (bonus ? " +1 (lien)" : "") + " = " + total + " (seuil " + seuil + ") — il ressort !");
+    const adv = cbtAdv(), jou = cbtJoueur(f);
+    if (pvCbt(adv) > 0 && pvCbt(jou) > 0) resoudreActionCbt(adv, jou, choixAttaqueAdv(), evs);
+    drainsFinDeRound(evs);
+    const fini = verifierFinCombat(evs);
+    if (!fini) c.round++;
+  }
+  jouerRejeuRound(evs, blocRejeu(evs, { espece: f.espece, niveau: f.niveau, pv_max: f.pv_max, shiny: f.shiny, surnom: f.surnom, pv_depart: fDepart, id: f.id }, { espece: a.espece, niveau: a.niveau, pv_max: a.pv_max, shiny: a.shiny, surnom: a.surnom, pv_depart: aDepart }), roundJoue);
+}
+function actionAutoEchange(cible){
+  const c = monde.combat; if (!c || c.issue) return;
+  const roundJoue = c.round;
+  const sortant = ficheCombatActif();
+  const entrant = trouverFiche(cible);
+  if (!entrant || entrant.pv_actuels <= 0 || entrant === sortant) return;
+  if (c.attente_remplacement){
+    /* Remplacement après K.O. : il entre en fin de round, personne n'attaque. */
+    c.actif = entrant.surnom || nomEspece(entrant.espece);
+    noterParticipant(entrant);
+    c.attente_remplacement = false; c.round++;
+    sauver(); ouvrirCombatInteractif();
+    logCombat(entrant.surnom || nomEspece(entrant.espece) + " entre au combat ! Round " + c.round + " — à toi de jouer.");
+    return;
+  }
+  if (!sortant) return;
+  const a = c.adversaire, aDepart = a.pv_actuels, eDepart = entrant.pv_actuels;
+  reinitialiserModsFiche(sortant);
+  c.actif = entrant.surnom || nomEspece(entrant.espece);
+  noterParticipant(entrant);
+  const evs = [{ kind: "entree" }, { kind: "info", texte: "↩️ " + (sortant.surnom || nomEspece(sortant.espece)) + " revient — en avant, " + (entrant.surnom || nomEspece(entrant.espece)) + " !" }];
+  const adv = cbtAdv(), jou = cbtJoueur(entrant);
+  if (pvCbt(adv) > 0) resoudreActionCbt(adv, jou, choixAttaqueAdv(), evs);
+  drainsFinDeRound(evs);
+  ligneRapport("R" + c.round + " : échange — " + (entrant.surnom || nomEspece(entrant.espece)) + " entre et encaisse.");
+  const fini = verifierFinCombat(evs);
+  if (!fini) c.round++;
+  jouerRejeuRound(evs, blocRejeu(evs, { espece: entrant.espece, niveau: entrant.niveau, pv_max: entrant.pv_max, shiny: entrant.shiny, surnom: entrant.surnom, pv_depart: eDepart, id: entrant.id }, { espece: a.espece, niveau: a.niveau, pv_max: a.pv_max, shiny: a.shiny, surnom: a.surnom, pv_depart: aDepart }), roundJoue);
+}
+function actionAutoFuite(){
+  const c = monde.combat; if (!c || c.issue || c.attente_remplacement || !c.sauvage) return;
+  const roundJoue = c.round;
+  const { f, a, fDepart, aDepart } = instantanes(); if (!f) return;
+  const evs = [{ kind: "entree" }];
+  const jou = cbtJoueur(f), adv = cbtAdv();
+  if (vitesseCbt(jou) > vitesseCbt(adv)){
+    evs.push({ kind: "info", texte: "🏃 " + jou.nom + " est plus rapide — fuite réussie !" });
+    ligneRapport("R" + c.round + " : fuite réussie (plus rapide).");
+    c.issue = "fuite";
+  } else {
+    const face = deAuto(20);
+    if (face >= 10){
+      evs.push({ kind: "info", texte: "🏃 Tentative de fuite : 🎲 " + face + " (seuil 10) — réussie !" });
+      ligneRapport("R" + c.round + " : fuite réussie (🎲 " + face + " ≥ 10).");
+      c.issue = "fuite";
+    } else {
+      evs.push({ kind: "info", texte: "🏃 Tentative de fuite : 🎲 " + face + " (seuil 10) — ratée, impossible de fuir !" });
+      ligneRapport("R" + c.round + " : fuite ratée (🎲 " + face + " < 10).");
+      if (pvCbt(adv) > 0) resoudreActionCbt(adv, jou, choixAttaqueAdv(), evs);
+      drainsFinDeRound(evs);
+      const fini = verifierFinCombat(evs);
+      if (!fini) c.round++;
+    }
+  }
+  jouerRejeuRound(evs, blocRejeu(evs, { espece: f.espece, niveau: f.niveau, pv_max: f.pv_max, shiny: f.shiny, surnom: f.surnom, pv_depart: fDepart, id: f.id }, { espece: a.espece, niveau: a.niveau, pv_max: a.pv_max, shiny: a.shiny, surnom: a.surnom, pv_depart: aDepart }), roundJoue);
+}
+function resumerRound(f, a){
+  const adv = monde.combat.adversaire;
+  return (f.surnom || nomEspece(f.espece)) + " " + f.pv_actuels + "/" + f.pv_max + " PV · " +
+    (adv.surnom || nomEspece(adv.espece)) + " " + adv.pv_actuels + "/" + adv.pv_max + " PV";
+}
+/* ----- Panneau d'actions autonome (mêmes zones que le v1.4) ----- */
+function afficherActionsAuto(){
+  const zone = $("#combat-actions"); if (!zone || !monde || !monde.combat) return;
+  const c = monde.combat;
+  majAffichageEtatAuto();
+  const moves = $("#ca-moves"), bts = $("#ca-boutons"), sw = $("#ca-switch");
+  moves.innerHTML = ""; bts.innerHTML = ""; sw.innerHTML = ""; sw.classList.remove("on");
+  if (c.issue){
+    logCombat(c.issue === "victoire" ? "🏆 Victoire !" : c.issue === "defaite" ? "💥 Défaite — toute l'équipe est K.O." :
+      c.issue === "capture" ? "🎉 Capturé ! Il rejoint ton équipe." : "🏃 Vous vous êtes échappés.");
+    const b = document.createElement("button"); b.type = "button"; b.className = "btn btn-rouge";
+    b.textContent = "✔ Terminer le combat et envoyer le rapport au MJ";
+    b.addEventListener("click", finCombatAuto);
+    bts.appendChild(b);
+    zone.classList.add("on");
+    return;
+  }
+  const f = ficheCombatActif();
+  const force = c.attente_remplacement || !f || f.pv_actuels <= 0;
+  if (force){
+    logCombat((f ? (f.surnom || nomEspece(f.espece)) + " est K.O. !" : "Ton Pokémon est K.O. !") + " Choisis le prochain Pokémon.");
+  } else {
+    slugsAttaquesFiche(f).forEach(slug => {
+      const at = ATTAQUES[slug] || {};
+      const b = document.createElement("button"); b.type = "button"; b.className = "btn btn-rouge";
+      b.innerHTML = ech(at.nom_fr || slug) + "<span class='ca-petit'>" + ech(at.type || "") + (at.puissance ? " · Puiss. " + at.puissance : " · Statut") + (at.precision ? " · Préc. " + at.precision : "") + "</span>";
+      b.addEventListener("click", () => actionAutoAttaque(slug));
+      moves.appendChild(b);
+    });
+    const nbBalls = ((monde.objets.find(o => o.nom === "Poké Ball") || {}).quantite) || 0;
+    const bb = document.createElement("button"); bb.type = "button"; bb.className = "btn btn-jaune";
+    bb.textContent = "🎒 Poké Ball (×" + nbBalls + ")";
+    if (!c.sauvage){ bb.disabled = true; bb.title = "Impossible de capturer le Pokémon d'un dresseur"; }
+    else if (nbBalls <= 0){ bb.disabled = true; bb.title = "Plus de Poké Balls dans le sac"; }
+    bb.addEventListener("click", actionAutoBall);
+    bts.appendChild(bb);
+    const be = document.createElement("button"); be.type = "button"; be.className = "btn btn-fantome"; be.textContent = "🔄 Échanger";
+    be.addEventListener("click", () => { sw.classList.toggle("on"); });
+    bts.appendChild(be);
+    if (c.sauvage){
+      const bf = document.createElement("button"); bf.type = "button"; bf.className = "btn btn-fantome"; bf.textContent = "🏃 Fuir";
+      bf.addEventListener("click", actionAutoFuite);
+      bts.appendChild(bf);
+    }
+  }
+  monde.equipe.filter(x => x !== f).forEach(x => {
+    const b = document.createElement("button"); b.type = "button"; b.className = "btn btn-jaune";
+    b.textContent = (x.surnom || nomEspece(x.espece)) + " · Niv. " + x.niveau + " · PV " + x.pv_actuels + "/" + x.pv_max;
+    if (x.pv_actuels <= 0) b.disabled = true;
+    b.addEventListener("click", () => actionAutoEchange(x.surnom || nomEspece(x.espece)));
+    sw.appendChild(b);
+  });
+  if (force) sw.classList.add("on");
+  zone.classList.add("on");
+}
+function majAffichageEtatAuto(){
+  const c = monde.combat; if (!c) return;
+  const nbAdv = 1 + (c.file ? c.file.length : 0);
+  $("#cb-adv-coins").innerHTML = Array.from({ length: nbAdv }, () => "<div class='ball'></div>").join("");
+  const ic = e => [e.paralysie ? "⚡" : "", e.empoisonne ? "☠️" : "", e.sommeil > 0 ? "💤" : "", e.graine ? "🌱" : ""].filter(Boolean).join(" ");
+  $("#cb-adv-statut").textContent = ic(c.etat_adv);
+  const f = ficheCombatActif();
+  if (f) $("#cb-jou-statut").textContent = ic(etatJou(f));
+}
+/* Fin du combat : rapport envoyé comme annonce ordinaire (même canal
+   backend) — le MJ raconte la suite et applique la règle 11. */
+function finCombatAuto(){
+  const c = monde.combat; if (!c || !c.issue) return;
+  const advInit = c.desc_adversaire || ((c.adversaire.surnom || nomEspece(c.adversaire.espece)) + " niv. " + c.adversaire.niveau);
+  const issueTxt = c.issue === "victoire" ? "VICTOIRE" : c.issue === "defaite" ? "DÉFAITE" : c.issue === "capture" ? "CAPTURE" : "FUITE";
+  const parts = c.participants.map(k => {
+    const f = monde.equipe.find(x => cleFiche(x) === k);
+    return f ? (f.surnom || nomEspece(f.espece)) + " (" + f.pv_actuels + "/" + f.pv_max + " PV)" : k;
+  }).join(", ");
+  let txt = "⚔️ Combat terminé — " + issueTxt + " en " + c.round + " round(s) contre " + advInit + (c.sauvage ? " (sauvage)" : " (dresseur" + (c.dresseur ? " : " + c.dresseur : "") + ")") + ".\n" +
+    "Participants : " + parts + ".\n" +
+    "Poké Balls utilisées : " + c.balles + ".";
+  if (c.issue === "capture") txt += "\nCapture : " + nomEspece(c.adversaire.espece) + " niv. " + c.adversaire.niveau + " a rejoint l'équipe.";
+  if (c.rapport.length) txt += "\nDéroulé :\n" + c.rapport.join("\n");
+  monde.combat = null;
+  sauver();
+  $("#vue-combat").classList.remove("on");
+  envoyerAnnonceTexte(txt);
+  montrerVue("jouer");
+}
 
 /* ---------- Son global ---------- */
 $("#btn-son").addEventListener("click", () => {
