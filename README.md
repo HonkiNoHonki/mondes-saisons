@@ -202,6 +202,23 @@ joueur, la résolution de clôture l'efface.
 
 ### Combat autonome (v1.5) — le combat entier se joue dans l'appli
 
+**v1.7 (11 déc. 2026) — vrai double 2 contre 2 + musique de combat.**
+Demande d'Axel après la fuite du tour 62 : « c'était un combat double
+mais j'ai qu'un seul poke de mon côté — si y'a 2 ennemis, mets-moi
+2 poke, c'est unfair ». Quand `debut.adversaires` compte 2 adversaires
+simultanés, l'appli demande d'abord le **partenaire** du joueur (2e
+Pokémon aligné, bouton « Combattre seul (1 contre 2) » toujours
+offert) ; chaque round collecte ensuite **un ordre par Pokémon du
+joueur** (attaque ou Ball avec sa propre cible au clic, échange,
+fuite d'équipe) avant de résoudre le round entier. Les adversaires
+choisissent leur cible (meilleure espérance de dégâts, règle 10).
+Le MJ peut imposer le 1 contre 2 avec `"solo_contre_deux": true`
+dans `debut` (défi assumé, jamais par défaut). **Musique** : le thème
+de combat du dépôt Chant & Festin d'Axel (boucle sans couture, lecteur
+double `<audio>` porté tel quel) démarre à l'ouverture de tout combat
+et s'arrête à sa fin ; bouton 🎵 Musique (préférence mémorisée).
+
+
 Demande d'Axel (11 déc. 2026) : « un vrai combat comme dans les jeux
 vidéo, plutôt qu'un truc qui prend des plombes ». Si `debut` porte
 `"autonome": true`, l'appli résout **tout le combat en temps réel**
