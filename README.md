@@ -224,6 +224,18 @@ par round. Le mode v1.4 (ordres par annonce) reste le repli si
   fin du round où le précédent tombe — jamais d'attaque gratuite à
   l'entrée). `dresseur` : nom affiché. `attaques_bonus` : attaque
   signature ajoutée au learnset (règle 14 des champions).
+- **Combat double (v1.6)** : `debut` peut porter `"adversaires":
+  [ {…}, {…} ]` (2 max) au lieu de `"adversaire"` — deux adversaires
+  **simultanés** face au seul Pokémon actif du joueur. Le joueur
+  désigne la **cible au clic** sur le sprite ou la fiche de
+  l'adversaire (🎯 + halo doré) : ses attaques et ses Balls la visent
+  (repli automatique sur le premier adversaire debout si la cible
+  tombe avant son action). Chaque adversaire debout agit une fois par
+  round (ordre global : priorité, puis Vitesse) et vise le Pokémon du
+  joueur. Une capture réussie sur l'un des deux ne termine le combat
+  que s'il ne reste plus d'adversaire ; sinon le combat continue et
+  les autres attaquent. Fuite : plus rapide que **tous**, sinon d20
+  ≥ 10. Victoire quand les deux sont K.O./capturés.
 - `caractere` (adversaire) / `caractere_capture` : caractère de
   l'adversaire, et caractère que recevra la fiche **si capture** —
   décidé par le MJ à la pose, invisible pour le joueur avant capture.
